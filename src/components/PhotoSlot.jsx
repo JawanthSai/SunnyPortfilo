@@ -1,21 +1,13 @@
 import { useState } from 'react';
 import { ImagePlus, ShieldCheck } from 'lucide-react';
 
-interface PhotoSlotProps {
-  src: string;
-  alt: string;
-  label: string;
-  hint?: string;
-  variant?: 'portrait' | 'landscape';
-}
-
 export function PhotoSlot({
   src,
   alt,
   label,
   hint,
   variant = 'landscape',
-}: PhotoSlotProps) {
+}) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {

@@ -1,42 +1,3 @@
-export interface Project {
-  id: string;
-  title: string;
-  category: 'AI & Security' | 'IoT Security' | 'Machine Learning';
-  summary: string;
-  details: string[];
-  tags: string[];
-  photoPath: string;
-  photoHint: string;
-}
-
-export interface ExperienceItem {
-  role: string;
-  organization: string;
-  period: string;
-  location: string;
-  bullets: string[];
-  tags: string[];
-  photoPath: string;
-}
-
-export interface EducationItem {
-  degree: string;
-  institution: string;
-  period: string;
-  score: string;
-}
-
-export interface SkillGroup {
-  title: string;
-  icon: 'shield' | 'brain' | 'code' | 'wrench' | 'users';
-  items: string[];
-}
-
-export interface CertificationItem {
-  name: string;
-  issuer: string;
-}
-
 export const profile = {
   fullName: 'Sankarayougi Srivastewar',
   shortBrand: 'SRIVASTESWAR',
@@ -58,7 +19,7 @@ export const stats = [
   { value: '1st', label: 'IBM Technical Symposium' },
 ];
 
-export const experiences: ExperienceItem[] = [
+export const experiences = [
   {
     role: 'Cybersecurity Intern',
     organization: 'National E-Governance Division (NEGD), MeitY',
@@ -76,7 +37,7 @@ export const experiences: ExperienceItem[] = [
   },
 ];
 
-export const projects: Project[] = [
+export const projects = [
   {
     id: 'ai-security-agents',
     title: 'AI-Powered Security Agents for Penetration Testing & OSINT',
@@ -154,7 +115,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const skillGroups: SkillGroup[] = [
+export const skillGroups = [
   {
     title: 'Cybersecurity',
     icon: 'shield',
@@ -201,7 +162,7 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
-export const education: EducationItem[] = [
+export const education = [
   {
     degree: 'B.Tech. in Computer Science (Cybersecurity)',
     institution: 'Kalasalingam University of Research and Education',
@@ -222,7 +183,7 @@ export const education: EducationItem[] = [
   },
 ];
 
-export const certifications: CertificationItem[] = [
+export const certifications = [
   { name: 'Google Cybersecurity Professional Certificate', issuer: 'Google' },
   { name: 'Cisco Essentials of Cybersecurity', issuer: 'Cisco Networking Academy' },
   { name: 'IBM Internship Certificate', issuer: 'Verzeo IBM Program' },

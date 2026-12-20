@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import {
   Award,
   Brain,
@@ -26,8 +26,6 @@ import {
   projects,
   skillGroups,
   stats,
-  type Project,
-  type SkillGroup,
 } from './data/portfolio';
 import { PhotoSlot } from './components/PhotoSlot';
 import { submitContactMessage } from './lib/firebase';
@@ -41,9 +39,9 @@ const navLinks = [
   { href: '#contact', label: 'Contact' },
 ];
 
-const categories = ['All', 'AI & Security', 'IoT Security', 'Machine Learning'] as const;
+const categories = ['All', 'AI & Security', 'IoT Security', 'Machine Learning'];
 
-function LinkedInIcon({ size = 16, color = 'currentColor' }: { size?: number; color?: string }) {
+function LinkedInIcon({ size = 16, color = 'currentColor' }) {
   return (
     <svg
       width={size}
@@ -63,7 +61,7 @@ function LinkedInIcon({ size = 16, color = 'currentColor' }: { size?: number; co
   );
 }
 
-function renderSkillIcon(icon: SkillGroup['icon']) {
+function renderSkillIcon(icon) {
   switch (icon) {
     case 'shield':
       return <Shield size={18} />;
@@ -75,13 +73,15 @@ function renderSkillIcon(icon: SkillGroup['icon']) {
       return <Wrench size={18} />;
     case 'users':
       return <Users size={18} />;
+    default:
+      return <Code2 size={18} />;
   }
 }
 
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>('All');
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [selectedProject, setSelectedProject] = useState(null);
 
   const [formState, setFormState] = useState({
     name: '',
@@ -90,17 +90,14 @@ export function App() {
     message: '',
   });
   const [submitting, setSubmitting] = useState(false);
-  const [formFeedback, setFormFeedback] = useState<{
-    type: 'success' | 'error' | 'info';
-    text: string;
-  } | null>(null);
+  const [formFeedback, setFormFeedback] = useState(null);
 
   const filteredProjects =
     activeCategory === 'All'
       ? projects
       : projects.filter((p) => p.category === activeCategory);
 
-  async function handleContactSubmit(e: FormEvent) {
+  async function handleContactSubmit(e) {
     e.preventDefault();
     setFormFeedback(null);
 

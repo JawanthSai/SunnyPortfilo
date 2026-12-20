@@ -24,14 +24,7 @@ const app = isFirebaseConfigured
 
 export const db = app ? getFirestore(app) : null;
 
-export interface ContactPayload {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}
-
-export async function submitContactMessage(payload: ContactPayload): Promise<'saved' | 'unconfigured'> {
+export async function submitContactMessage(payload) {
   if (!db) {
     return 'unconfigured';
   }
