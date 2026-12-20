@@ -100,49 +100,43 @@ export function App() {
       </header>
 
       <main id="top">
-        {/* 01 HERO — Executive Editorial Layout */}
-        <section className="ed-hero">
-          <div className="container ed-hero-grid">
-            <div className="ed-hero-left">
-              <div className="ed-exec-eyebrow">
-                <span className="ed-exec-dot" />
-                Cybersecurity &amp; AI Engineer · {profile.location}
+        {/* 01 HERO — Cinematic Monochrome Poster Stage */}
+        <section className="cinema-hero">
+          <div className="cinema-wall-text" aria-hidden="true">
+            {Array.from({ length: 14 }).map((_, i) => (
+              <div key={i} className="cinema-wall-row">
+                CYBERSECURITY · AI SECURITY AGENTS · PENETRATION TESTING · OSINT · LANGCHAIN ·
+                RED TEAMING · IOT SECURITY · ETHICAL HACKING · NEGD MEITY · NMAP · METASPLOIT ·
               </div>
+            ))}
+          </div>
 
-              <h1 className="ed-exec-title">
-                {profile.fullName.split(' ')[0]}
-                <br />
-                <span>{profile.fullName.split(' ').slice(1).join(' ')}</span>
-              </h1>
-
-              <p className="ed-exec-lead">
-                Former <strong>NEGD / MeitY</strong> Cybersecurity Intern building LLM-powered
-                security agents, penetration testing automation, and OSINT workflows.
-              </p>
-
-              <div className="ed-hero-actions">
-                <a href="#projects" className="pill-dark">
-                  View Case Studies <ArrowUpRight size={14} />
-                </a>
-                <a href="#contact" className="pill-ghost">
-                  Get in Touch
-                </a>
-              </div>
-
-              <div className="ed-exec-proof">
-                <span>B.Tech. 8.21 CGPA</span>
-                <span>·</span>
-                <span>Google Cybersecurity</span>
-                <span>·</span>
-                <span>IBM Symposium 1st Prize</span>
-              </div>
+          <div className="cinema-stage">
+            <div className="cinema-giant-word" aria-hidden="true">
+              SUNNY
             </div>
 
-            <div className="ed-hero-right">
-              <div className="ed-portrait-backdrop" aria-hidden="true" />
-              <div className="ed-portrait-blend">
-                <img src={profile.profilePhotoPath} alt={profile.fullName} />
-              </div>
+            <div className="cinema-portrait-wrap">
+              <img
+                src={profile.profilePhotoPath}
+                alt={profile.fullName}
+                className="cinema-portrait-img"
+              />
+            </div>
+          </div>
+
+          <div className="cinema-caption">
+            <div className="cinema-name">{profile.fullName.toUpperCase()}</div>
+            <div className="cinema-tagline">
+              CYBERSECURITY &amp; AI ENGINEER · NEGD / MEITY ALUMNUS · B.TECH. 8.21 CGPA
+            </div>
+            <div className="cinema-actions">
+              <a href="#projects" className="cinema-btn-light">
+                Explore Work <ArrowUpRight size={14} />
+              </a>
+              <a href="#contact" className="cinema-btn-outline">
+                Contact
+              </a>
             </div>
           </div>
         </section>

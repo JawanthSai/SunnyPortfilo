@@ -177,133 +177,203 @@ body::after {
   transform: translateY(0);
 }
 
-/* HERO SECTION — Executive Editorial 2-Column Layout */
-.ed-hero {
+/* HERO — Cinematic Monochrome Typography-Poster Stage */
+.ed-nav {
+  background: rgba(8, 8, 9, 0.86);
+  color: #f3f3f1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ed-brand {
+  color: #f3f3f1;
+}
+
+.ed-brand span {
+  color: #8f8f94;
+}
+
+.ed-nav-links {
+  color: #b8b8bd;
+}
+
+.ed-nav-links a:hover {
+  color: #ffffff;
+}
+
+.ed-nav .pill-dark {
+  background: #f3f3f1;
+  color: #09090a;
+  border-color: #f3f3f1;
+}
+
+.ed-nav .pill-dark:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.cinema-hero {
   position: relative;
   min-height: calc(100dvh - 74px);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: clamp(2.5rem, 5vw, 4rem) 0;
-  overflow: hidden;
+  justify-content: center;
+  padding: 2.5rem 1.25rem 3.25rem;
   background:
-    radial-gradient(circle at 74% 48%, rgba(166, 87, 50, 0.08), transparent 46%),
-    linear-gradient(180deg, var(--bg) 0%, #ede4d6 100%);
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.2), rgba(20, 20, 22, 0.92) 48%, #060607 82%);
+  overflow: hidden;
+  color: #f3f3f1;
 }
 
-.ed-hero-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
-
-.ed-hero-left {
-  max-width: 600px;
-}
-
-.ed-exec-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-dark);
-  margin-bottom: 1.15rem;
-}
-
-.ed-exec-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.ed-exec-title {
-  font-family: var(--font-serif);
-  font-weight: 800;
-  font-size: clamp(2.8rem, 5.4vw, 4.65rem);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  margin: 0 0 1.25rem;
-  color: var(--ink);
-}
-
-.ed-exec-title span {
-  color: var(--accent);
-  font-style: italic;
-  font-weight: 600;
-}
-
-.ed-exec-lead {
-  font-size: clamp(1rem, 1.35vw, 1.14rem);
-  line-height: 1.65;
-  color: var(--ink-soft);
-  margin: 0 0 1.85rem;
-  max-width: 510px;
-}
-
-.ed-exec-lead strong {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.ed-hero-actions {
+.cinema-wall-text {
+  position: absolute;
+  inset: -10px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  margin-bottom: 2rem;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.065;
+  overflow: hidden;
 }
 
-.ed-exec-proof {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.78rem;
+.cinema-wall-row {
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.28em;
+  color: #ffffff;
   text-transform: uppercase;
-  color: var(--muted);
+  margin-left: -40px;
 }
 
-.ed-hero-right {
+.cinema-stage {
   position: relative;
+  width: min(1160px, 100%);
+  height: clamp(290px, 46vw, 440px);
   display: grid;
   place-items: center;
+  z-index: 2;
 }
 
-.ed-portrait-backdrop {
+.cinema-giant-word {
   position: absolute;
-  width: min(400px, 86%);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #e6d7c3 0%, #dac7b0 70%, transparent 100%);
-  transform: translateY(-6%);
+  font-family: var(--font-display);
+  font-size: clamp(6.8rem, 23vw, 19rem);
+  line-height: 0.85;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
   pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(218, 220, 224, 0.82) 32%,
+    rgba(110, 112, 118, 0.38) 68%,
+    rgba(40, 40, 44, 0.14) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 48px rgba(255, 255, 255, 0.14));
 }
 
-/* Blend mode placed directly on the stacking container so pure white melts cleanly */
-.ed-portrait-blend {
+.cinema-portrait-wrap {
   position: relative;
-  width: min(410px, 95%);
-  aspect-ratio: 1 / 1;
-  mix-blend-mode: multiply;
-  pointer-events: none;
+  z-index: 3;
+  width: clamp(190px, 24vw, 310px);
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 0 0;
+  overflow: hidden;
+  background: #ffffff;
+  mask-image:
+    radial-gradient(ellipse 56% 62% at 50% 42%, black 58%, transparent 100%),
+    linear-gradient(to bottom, black 78%, transparent 100%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 56% 62% at 50% 42%, black 58%, transparent 100%),
+    linear-gradient(to bottom, black 78%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
-.ed-portrait-blend img {
+.cinema-portrait-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  filter: contrast(1.04) saturate(1.02);
-  mask-image: linear-gradient(to bottom, black 88%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 88%, transparent 100%);
+  filter: grayscale(100%) contrast(1.12) brightness(0.98);
+}
+
+.cinema-caption {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.cinema-name {
+  font-family: var(--font-body);
+  font-size: clamp(0.86rem, 1.4vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  color: #f3f3f1;
+  margin-bottom: 0.55rem;
+}
+
+.cinema-tagline {
+  font-size: clamp(0.68rem, 1.05vw, 0.78rem);
+  letter-spacing: 0.22em;
+  color: #9e9ea6;
+  margin-bottom: 1.5rem;
+}
+
+.cinema-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cinema-btn-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.45rem;
+  border-radius: 9999px;
+  background: #f3f3f1;
+  color: #09090a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.cinema-btn-light:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.cinema-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f3f3f1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.cinema-btn-outline:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* SECTION 2: STORY / EXPERIENCE (Warm copper display wordmark behind photo) */
