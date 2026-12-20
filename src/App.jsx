@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowDown,
   ArrowUpRight,
   Award,
   Check,
@@ -36,19 +35,12 @@ function useReveal() {
 export function App() {
   useReveal();
 
-  const [scrollY, setScrollY] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const [formState, setFormState] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY || 0);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const negd = workTabs[0];
   const eduTab = workTabs[1];
@@ -89,8 +81,6 @@ export function App() {
     }
   }
 
-  const parallaxOffset = Math.min(scrollY * 0.08, 42);
-
   return (
     <>
       {/* TOP NAV */}
@@ -110,55 +100,50 @@ export function App() {
       </header>
 
       <main id="top">
-        {/* 01 HERO — Split Display Wordmark Behind Centered Portrait */}
+        {/* 01 HERO — Executive Editorial Layout */}
         <section className="ed-hero">
-          <div className="ed-hero-eyebrow">
-            <span>CYBERSECURITY &amp; AI ENGINEER</span>
-            <span>{profile.location.toUpperCase()}</span>
-          </div>
+          <div className="container ed-hero-grid">
+            <div className="ed-hero-left">
+              <div className="ed-exec-eyebrow">
+                <span className="ed-exec-dot" />
+                Cybersecurity &amp; AI Engineer · {profile.location}
+              </div>
 
-          <div className="ed-hero-stage">
-            <div
-              className="ed-hero-wordmark"
-              style={{ transform: `translateY(${parallaxOffset * 0.45}px)` }}
-            >
-              <span>CYBER</span>
-              <span className="accent-word">AI LAB</span>
-            </div>
+              <h1 className="ed-exec-title">
+                {profile.fullName.split(' ')[0]}
+                <br />
+                <span>{profile.fullName.split(' ').slice(1).join(' ')}</span>
+              </h1>
 
-            <div
-              className="ed-hero-centerpiece"
-              style={{ transform: `translateY(${-parallaxOffset * 0.55}px)` }}
-            >
-              <img src={profile.profilePhotoPath} alt={profile.fullName} />
-            </div>
-          </div>
-
-          <div className="ed-hero-bottom">
-            <div className="ed-hero-copy">
-              <h1 className="ed-hero-name">{profile.fullName}</h1>
-              <p>
-                B.Tech. Cybersecurity graduate (8.21 CGPA) building LLM-powered security agents,
-                penetration testing automation, and OSINT workflows.
+              <p className="ed-exec-lead">
+                Former <strong>NEGD / MeitY</strong> Cybersecurity Intern building LLM-powered
+                security agents, penetration testing automation, and OSINT workflows.
               </p>
+
               <div className="ed-hero-actions">
                 <a href="#projects" className="pill-dark">
-                  Explore Builds <ArrowUpRight size={14} />
+                  View Case Studies <ArrowUpRight size={14} />
                 </a>
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="pill-ghost"
-                >
-                  LinkedIn <ArrowUpRight size={14} />
+                <a href="#contact" className="pill-ghost">
+                  Get in Touch
                 </a>
+              </div>
+
+              <div className="ed-exec-proof">
+                <span>B.Tech. 8.21 CGPA</span>
+                <span>·</span>
+                <span>Google Cybersecurity</span>
+                <span>·</span>
+                <span>IBM Symposium 1st Prize</span>
               </div>
             </div>
 
-            <a href="#experience" className="ed-scroll-hint">
-              Scroll to explore <ArrowDown size={14} />
-            </a>
+            <div className="ed-hero-right">
+              <div className="ed-portrait-backdrop" aria-hidden="true" />
+              <div className="ed-portrait-blend">
+                <img src={profile.profilePhotoPath} alt={profile.fullName} />
+              </div>
+            </div>
           </div>
         </section>
 
