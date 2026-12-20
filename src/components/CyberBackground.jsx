@@ -1,208 +1,249 @@
 import { useEffect, useRef } from 'react';
-
-const CODE_SNIPPETS = [
-  'nmap -sV -sC target',
-  'const agent = new LLM();',
-  'SHA-256 // VERIFIED',
-  'iptables -A INPUT -j DROP',
-  'OSINT::recon(domain)',
-  'TLS 1.3 :: ENCRYPTED',
-  'def analyze_packet(pkt):',
-  '0x7fff5fbff8c0',
-  'SELECT * FROM threats',
-  'firewall.status = ACTIVE',
-  'model.predict(mri_2d)',
-  'ssh -i id_ed25519 sec@node',
-  'CVE-2025 // PATCHED',
-  'iot.hardening(true)',
-];
+import * as THREE from 'three';
 
 export function CyberBackground() {
-  const canvasRef = useRef(null);
+  const containerRef = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const container = containerRef.current;
+    if (!container) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let animationId;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
 
-    const pointer = { x: -1000, y: -1000 };
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      return;
+    }
 
-    const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05090e, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 100);
+    camera.position.set(0, 2.2, 16);
+
+    // Track geometries & materials for clean disposal
+    const disposables = [];
+
+    // 1. 3D Cyber Core / Wireframe Shield Globe
+    const coreGroup = new THREE.Group();
+    coreGroup.position.set(4.5, 0.6, -2);
+    scene.add(coreGroup);
+
+    const outerGeo = new THREE.IcosahedronGeometry(5.2, 2);
+    const outerMat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.16,
+    });
+    const outerSphere = new THREE.Mesh(outerGeo, outerMat);
+    coreGroup.add(outerSphere);
+    disposables.push(outerGeo, outerMat);
+
+    const innerGeo = new THREE.IcosahedronGeometry(3.6, 1);
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: 0x06b6d4,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.22,
+    });
+    const innerSphere = new THREE.Mesh(innerGeo, innerMat);
+    coreGroup.add(innerSphere);
+    disposables.push(innerGeo, innerMat);
+
+    // Orbital security rings
+    const ring1Geo = new THREE.TorusGeometry(6.8, 0.03, 12, 100);
+    const ring1Mat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.28,
+    });
+    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+    ring1.rotation.x = Math.PI / 2.6;
+    ring1.rotation.y = Math.PI / 8;
+    coreGroup.add(ring1);
+    disposables.push(ring1Geo, ring1Mat);
+
+    const ring2Geo = new THREE.TorusGeometry(8.1, 0.025, 12, 100);
+    const ring2Mat = new THREE.MeshBasicMaterial({
+      color: 0x06b6d4,
+      transparent: true,
+      opacity: 0.2,
+    });
+    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+    ring2.rotation.x = -Math.PI / 3;
+    ring2.rotation.z = Math.PI / 6;
+    coreGroup.add(ring2);
+    disposables.push(ring2Geo, ring2Mat);
+
+    // Glowing vertex nodes around the outer icosahedron
+    const nodePointsGeo = new THREE.IcosahedronGeometry(5.22, 2);
+    const nodePointsMat = new THREE.PointsMaterial({
+      color: 0x34d399,
+      size: 0.14,
+      transparent: true,
+      opacity: 0.72,
+    });
+    const nodePoints = new THREE.Points(nodePointsGeo, nodePointsMat);
+    coreGroup.add(nodePoints);
+    disposables.push(nodePointsGeo, nodePointsMat);
+
+    // 2. Deep 3D Neural / Data Particle Cloud
+    const particleCount = 650;
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    const cEmerald = new THREE.Color(0x10b981);
+    const cCyan = new THREE.Color(0x22d3ee);
+
+    for (let i = 0; i < particleCount; i++) {
+      const i3 = i * 3;
+      positions[i3] = (Math.random() - 0.5) * 48;
+      positions[i3 + 1] = (Math.random() - 0.5) * 28;
+      positions[i3 + 2] = (Math.random() - 0.5) * 42 - 6;
+
+      const mix = Math.random() > 0.45 ? cEmerald : cCyan;
+      colors[i3] = mix.r;
+      colors[i3 + 1] = mix.g;
+      colors[i3 + 2] = mix.b;
+    }
+
+    const particlesGeo = new THREE.BufferGeometry();
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.11,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const particleCloud = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particleCloud);
+    disposables.push(particlesGeo, particlesMat);
+
+    // 3. Secondary Floating Geometric Satellite (left side balance)
+    const satGeo = new THREE.OctahedronGeometry(1.7, 0);
+    const satMat = new THREE.MeshBasicMaterial({
+      color: 0x22d3ee,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.24,
+    });
+    const satellite = new THREE.Mesh(satGeo, satMat);
+    satellite.position.set(-8.2, 2.8, -4);
+    scene.add(satellite);
+    disposables.push(satGeo, satMat);
+
+    // 4. 3D Perspective Infrastructure Grid Floor
+    const gridHelper = new THREE.GridHelper(90, 42, 0x10b981, 0x0b3a40);
+    gridHelper.position.y = -7.5;
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.22;
+    scene.add(gridHelper);
+    disposables.push(gridHelper.geometry, gridHelper.material);
+
+    // Pointer parallax & scroll depth
+    const mouse = { x: 0, y: 0 };
+    const target = { x: 0, y: 0 };
+    let scrollY = window.scrollY || 0;
+
+    const onMouseMove = (e) => {
+      target.x = (e.clientX / window.innerWidth) * 2 - 1;
+      target.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
 
-    const handleMouseMove = (e) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
+    const onScroll = () => {
+      scrollY = window.scrollY || 0;
     };
 
-    const handleMouseLeave = () => {
-      pointer.x = -1000;
-      pointer.y = -1000;
+    const onResize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
     };
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
 
-    // Network infrastructure nodes
-    const nodeCount = Math.min(58, Math.max(28, Math.floor((width * height) / 24000)));
-    const nodes = Array.from({ length: nodeCount }, (_, i) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.42,
-      vy: (Math.random() - 0.5) * 0.42,
-      r: i % 6 === 0 ? 3.2 : 1.7 + Math.random() * 1.4,
-      hub: i % 6 === 0,
-      color: i % 3 === 0 ? '#06b6d4' : '#10b981',
-    }));
+    // Animation loop
+    let animId;
+    const clock = new THREE.Clock();
 
-    // Floating code / cybersecurity tokens
-    const snippets = Array.from({ length: 14 }, (_, i) => ({
-      text: CODE_SNIPPETS[i % CODE_SNIPPETS.length],
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vy: -0.14 - Math.random() * 0.18,
-      alpha: 0.08 + Math.random() * 0.09,
-    }));
-
-    // Moving data packets along connections
-    const packets = [];
-
-    function drawFrame() {
-      ctx.clearRect(0, 0, width, height);
-
-      // Draw drifting code snippets
-      ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
-      for (const s of snippets) {
-        if (!prefersReducedMotion) {
-          s.y += s.vy;
-          if (s.y < -20) {
-            s.y = height + 20;
-            s.x = Math.random() * width;
-          }
-        }
-        ctx.fillStyle = `rgba(16, 185, 129, ${s.alpha})`;
-        ctx.fillText(s.text, s.x, s.y);
-      }
-
-      // Move nodes
-      for (const n of nodes) {
-        if (!prefersReducedMotion) {
-          n.x += n.vx;
-          n.y += n.vy;
-          if (n.x < 0 || n.x > width) n.vx *= -1;
-          if (n.y < 0 || n.y > height) n.vy *= -1;
-        }
-      }
-
-      const maxDist = 155;
-
-      // Connect nearby nodes (IT network topology)
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const a = nodes[i];
-          const b = nodes[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < maxDist) {
-            const opacity = (1 - dist / maxDist) * 0.22;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(16, 185, 129, ${opacity})`;
-            ctx.lineWidth = a.hub || b.hub ? 1 : 0.65;
-            ctx.stroke();
-
-            // Randomly spawn packet pulses
-            if (!prefersReducedMotion && packets.length < 18 && Math.random() < 0.0007) {
-              packets.push({ a, b, t: 0, speed: 0.008 + Math.random() * 0.012 });
-            }
-          }
-        }
-
-        // Interactive cursor link
-        const mdx = nodes[i].x - pointer.x;
-        const mdy = nodes[i].y - pointer.y;
-        const mdist = Math.hypot(mdx, mdy);
-        if (mdist < 180) {
-          const opacity = (1 - mdist / 180) * 0.35;
-          ctx.beginPath();
-          ctx.moveTo(nodes[i].x, nodes[i].y);
-          ctx.lineTo(pointer.x, pointer.y);
-          ctx.strokeStyle = `rgba(34, 211, 238, ${opacity})`;
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-        }
-      }
-
-      // Draw moving packets
-      for (let i = packets.length - 1; i >= 0; i--) {
-        const p = packets[i];
-        p.t += p.speed;
-        if (p.t >= 1) {
-          packets.splice(i, 1);
-          continue;
-        }
-        const px = p.a.x + (p.b.x - p.a.x) * p.t;
-        const py = p.a.y + (p.b.y - p.a.y) * p.t;
-        ctx.beginPath();
-        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = '#22d3ee';
-        ctx.shadowColor = '#22d3ee';
-        ctx.shadowBlur = 10;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
-
-      // Draw nodes (servers / endpoints)
-      for (const n of nodes) {
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = n.color;
-        ctx.globalAlpha = n.hub ? 0.72 : 0.45;
-        ctx.fill();
-
-        if (n.hub) {
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.r + 5, 0, Math.PI * 2);
-          ctx.strokeStyle = n.color;
-          ctx.globalAlpha = 0.2;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-      ctx.globalAlpha = 1;
+    function renderLoop() {
+      const elapsed = clock.getElapsedTime();
 
       if (!prefersReducedMotion) {
-        animationId = requestAnimationFrame(drawFrame);
+        mouse.x += (target.x - mouse.x) * 0.04;
+        mouse.y += (target.y - mouse.y) * 0.04;
+
+        camera.position.x = mouse.x * 2.2;
+        camera.position.y = 2.2 + mouse.y * 1.15 - Math.min(scrollY * 0.0022, 3.2);
+        camera.lookAt(0, 0, -2);
+
+        outerSphere.rotation.y = elapsed * 0.09;
+        outerSphere.rotation.x = elapsed * 0.04;
+        nodePoints.rotation.copy(outerSphere.rotation);
+
+        innerSphere.rotation.y = -elapsed * 0.14;
+        innerSphere.rotation.z = elapsed * 0.07;
+
+        ring1.rotation.z = elapsed * 0.12;
+        ring2.rotation.y = -elapsed * 0.09;
+
+        satellite.rotation.x = elapsed * 0.22;
+        satellite.rotation.y = elapsed * 0.18;
+        satellite.position.y = 2.8 + Math.sin(elapsed * 0.7) * 0.45;
+
+        particleCloud.rotation.y = elapsed * 0.018;
+        gridHelper.position.z = (elapsed * 1.2) % (90 / 42);
+      }
+
+      renderer.render(scene, camera);
+
+      if (!prefersReducedMotion) {
+        animId = requestAnimationFrame(renderLoop);
       }
     }
 
-    drawFrame();
+    renderLoop();
 
     return () => {
-      cancelAnimationFrame(animationId);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
+      cancelAnimationFrame(animId);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      disposables.forEach((item) => {
+        if (item && typeof item.dispose === 'function') item.dispose();
+      });
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
     };
   }, []);
 
   return (
     <div className="cyber-bg" aria-hidden="true">
-      <div className="cyber-bg-grid" />
       <div className="cyber-bg-glow" />
-      <canvas ref={canvasRef} className="cyber-bg-canvas" />
+      <div ref={containerRef} className="cyber-bg-canvas" />
       <div className="cyber-bg-scanline" />
     </div>
   );
