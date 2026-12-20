@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import { profile, projects, skillGroups, workTabs } from './data/portfolio';
-import { EswarHero } from './components/EswarHero';
 import { submitContactMessage } from './lib/firebase';
 
 function useReveal() {
@@ -87,7 +86,7 @@ export function App() {
       {/* TOP NAV */}
       <header className="ed-nav">
         <a href="#top" className="ed-brand">
-          ESWAR <span>/ AI</span>
+          SUNNY <span>/ SEC</span>
         </a>
 
         <nav className="ed-nav-links" aria-label="Primary">
@@ -101,8 +100,52 @@ export function App() {
       </header>
 
       <main id="top">
-        {/* 01 HERO — ESWAR Futuristic 3D AI Poster */}
-        <EswarHero />
+        {/* 01 HERO — Executive Editorial Layout */}
+        <section className="ed-hero">
+          <div className="container ed-hero-grid">
+            <div className="ed-hero-left">
+              <div className="ed-exec-eyebrow">
+                <span className="ed-exec-dot" />
+                Cybersecurity &amp; AI Engineer · {profile.location}
+              </div>
+
+              <h1 className="ed-exec-title">
+                {profile.fullName.split(' ')[0]}
+                <br />
+                <span>{profile.fullName.split(' ').slice(1).join(' ')}</span>
+              </h1>
+
+              <p className="ed-exec-lead">
+                Former <strong>NEGD / MeitY</strong> Cybersecurity Intern building LLM-powered
+                security agents, penetration testing automation, and OSINT workflows.
+              </p>
+
+              <div className="ed-hero-actions">
+                <a href="#projects" className="pill-dark">
+                  View Case Studies <ArrowUpRight size={14} />
+                </a>
+                <a href="#contact" className="pill-ghost">
+                  Get in Touch
+                </a>
+              </div>
+
+              <div className="ed-exec-proof">
+                <span>B.Tech. 8.21 CGPA</span>
+                <span>·</span>
+                <span>Google Cybersecurity</span>
+                <span>·</span>
+                <span>IBM Symposium 1st Prize</span>
+              </div>
+            </div>
+
+            <div className="ed-hero-right">
+              <div className="ed-portrait-backdrop" aria-hidden="true" />
+              <div className="ed-portrait-blend">
+                <img src={profile.profilePhotoPath} alt={profile.fullName} />
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* 02 EXPERIENCE / STORY */}
         <section id="experience" className="ed-story">
