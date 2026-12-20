@@ -241,10 +241,6 @@ export function App() {
                       objectPosition="center top"
                     />
                   </div>
-                  <div className="hero-floating-badge">
-                    <ShieldCheck size={15} />
-                    NEGD · MeitY Alumni
-                  </div>
                 </div>
               </div>
             </div>
