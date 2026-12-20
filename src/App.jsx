@@ -29,6 +29,7 @@ import {
 } from './data/portfolio';
 import { PhotoSlot } from './components/PhotoSlot';
 import { CyberBackground } from './components/CyberBackground';
+import { MouseGlow } from './components/MouseGlow';
 import { submitContactMessage } from './lib/firebase';
 
 const navLinks = [
@@ -142,6 +143,7 @@ export function App() {
   return (
     <>
       <CyberBackground />
+      <MouseGlow />
       {/* Navbar */}
       <header className="navbar">
         <div className="container">
