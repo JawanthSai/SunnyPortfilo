@@ -28,7 +28,7 @@ import {
   stats,
 } from './data/portfolio';
 import { PhotoSlot } from './components/PhotoSlot';
-import { CyberBackground } from './components/CyberBackground';
+import { VideoBackground } from './components/VideoBackground';
 import { submitContactMessage } from './lib/firebase';
 
 const navLinks = [
@@ -141,7 +141,7 @@ export function App() {
 
   return (
     <>
-      <CyberBackground />
+      <VideoBackground />
       {/* Navbar */}
       <header className="navbar">
         <div className="container">
