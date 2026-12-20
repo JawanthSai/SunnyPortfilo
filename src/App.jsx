@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { profile, projects, skillGroups, workTabs } from './data/portfolio';
+import { EswarHero } from './components/EswarHero';
 import { submitContactMessage } from './lib/firebase';
 
 function useReveal() {
@@ -86,7 +87,7 @@ export function App() {
       {/* TOP NAV */}
       <header className="ed-nav">
         <a href="#top" className="ed-brand">
-          SUNNY <span>/ SEC</span>
+          ESWAR <span>/ AI</span>
         </a>
 
         <nav className="ed-nav-links" aria-label="Primary">
@@ -100,46 +101,8 @@ export function App() {
       </header>
 
       <main id="top">
-        {/* 01 HERO — Cinematic Monochrome Poster Stage */}
-        <section className="cinema-hero">
-          <div className="cinema-wall-text" aria-hidden="true">
-            {Array.from({ length: 14 }).map((_, i) => (
-              <div key={i} className="cinema-wall-row">
-                CYBERSECURITY · AI SECURITY AGENTS · PENETRATION TESTING · OSINT · LANGCHAIN ·
-                RED TEAMING · IOT SECURITY · ETHICAL HACKING · NEGD MEITY · NMAP · METASPLOIT ·
-              </div>
-            ))}
-          </div>
-
-          <div className="cinema-stage">
-            <div className="cinema-giant-word" aria-hidden="true">
-              SUNNY
-            </div>
-
-            <div className="cinema-portrait-wrap">
-              <img
-                src={profile.profilePhotoPath}
-                alt={profile.fullName}
-                className="cinema-portrait-img"
-              />
-            </div>
-          </div>
-
-          <div className="cinema-caption">
-            <div className="cinema-name">{profile.fullName.toUpperCase()}</div>
-            <div className="cinema-tagline">
-              CYBERSECURITY &amp; AI ENGINEER · NEGD / MEITY ALUMNUS · B.TECH. 8.21 CGPA
-            </div>
-            <div className="cinema-actions">
-              <a href="#projects" className="cinema-btn-light">
-                Explore Work <ArrowUpRight size={14} />
-              </a>
-              <a href="#contact" className="cinema-btn-outline">
-                Contact
-              </a>
-            </div>
-          </div>
-        </section>
+        {/* 01 HERO — ESWAR Futuristic 3D AI Poster */}
+        <EswarHero />
 
         {/* 02 EXPERIENCE / STORY */}
         <section id="experience" className="ed-story">

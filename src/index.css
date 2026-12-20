@@ -376,6 +376,132 @@ body::after {
   background: rgba(255, 255, 255, 0.08);
 }
 
+/* ESWAR — Futuristic 3D Metallic AI Hero */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.eswar-hero {
+  position: relative;
+  min-height: calc(100dvh - 74px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(56, 189, 248, 0.14), transparent 46%),
+    radial-gradient(ellipse at 65% 58%, rgba(139, 92, 246, 0.14), transparent 48%),
+    radial-gradient(circle at 50% 50%, #11131a 0%, #050507 68%, #020203 100%);
+  color: #f8fafc;
+}
+
+.eswar-webgl {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.eswar-webgl canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eswar-backlight {
+  position: absolute;
+  z-index: 2;
+  width: min(920px, 88vw);
+  height: min(380px, 46vh);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(241, 245, 249, 0.34) 0%,
+    rgba(56, 189, 248, 0.2) 34%,
+    rgba(139, 92, 246, 0.14) 58%,
+    transparent 76%
+  );
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+.eswar-stage-wrap {
+  position: relative;
+  z-index: 3;
+  width: min(1280px, 94vw);
+  height: clamp(180px, 34vw, 390px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 38px rgba(56, 189, 248, 0.2));
+}
+
+.eswar-text-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eswar-identity {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  margin-top: clamp(0.75rem, 2vw, 1.5rem);
+  max-width: 780px;
+}
+
+.eswar-tagline-main {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.84rem, 1.5vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: #f1f5f9;
+  text-transform: uppercase;
+}
+
+.eswar-tagline-sub {
+  margin: 0 0 1.85rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.68rem, 1.1vw, 0.82rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.eswar-hero-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .eswar-stage-wrap {
+    height: clamp(150px, 38vw, 220px);
+  }
+
+  .eswar-tagline-main {
+    letter-spacing: 0.18em;
+  }
+
+  .eswar-tagline-sub {
+    letter-spacing: 0.12em;
+  }
+}
+
 /* SECTION 2: STORY / EXPERIENCE (Warm copper display wordmark behind photo) */
 .ed-story {
   position: relative;
