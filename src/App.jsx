@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   Brain,
@@ -81,7 +82,9 @@ function renderSkillIcon(icon) {
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All');
+  const [activeSlide, setActiveSlide] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [scrollY, setScrollY] = useState(0);
 
   const [formState, setFormState] = useState({
     name: '',
@@ -92,10 +95,32 @@ export function App() {
   const [submitting, setSubmitting] = useState(false);
   const [formFeedback, setFormFeedback] = useState(null);
 
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY || 0);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const filteredProjects =
     activeCategory === 'All'
       ? projects
       : projects.filter((p) => p.category === activeCategory);
+
+  const safeIndex = activeSlide % Math.max(filteredProjects.length, 1);
+
+  const visibleProjects = [];
+  const count = Math.min(3, filteredProjects.length);
+  for (let i = 0; i < count; i++) {
+    visibleProjects.push(filteredProjects[(safeIndex + i) % filteredProjects.length]);
+  }
+
+  function handlePrev() {
+    setActiveSlide((prev) => (prev - 1 + filteredProjects.length) % filteredProjects.length);
+  }
+
+  function handleNext() {
+    setActiveSlide((prev) => (prev + 1) % filteredProjects.length);
+  }
 
   async function handleContactSubmit(e) {
     e.preventDefault();
@@ -125,7 +150,7 @@ export function App() {
       } else {
         setFormFeedback({
           type: 'info',
-          text: 'Firebase config (.env.local) is not connected yet. Add your SUNNY project web keys to enable live submissions, or reach out directly via LinkedIn or phone.',
+          text: 'Firebase config (.env.local) is not connected yet. Add your SUNNY project web keys to enable live submissions, or reach out via LinkedIn or phone.',
         });
       }
     } catch {
@@ -138,12 +163,14 @@ export function App() {
     }
   }
 
+  const parallaxOffset = Math.min(scrollY * 0.28, 180);
+
   return (
     <>
       <CyberBackground />
       <MouseGlow />
 
-      {/* Minimal Editorial Navbar */}
+      {/* Minimal Fixed Top Header */}
       <header className="navbar">
         <div className="container">
           <div className="navbar-inner">
@@ -163,7 +190,7 @@ export function App() {
               </nav>
 
               <a href="#contact" className="btn btn-dark btn-sm nav-cta-desktop">
-                Get in Touch
+                Connect
               </a>
 
               <button
@@ -184,103 +211,97 @@ export function App() {
               </a>
             ))}
             <a href="#contact" onClick={() => setMenuOpen(false)}>
-              Get in Touch
+              Connect
             </a>
           </div>
         </div>
       </header>
 
       <main id="top">
-        {/* Band 1: Editorial Hero (Centered Portrait + Giant Background Typography) */}
-        <section className="editorial-hero">
-          <div className="container">
-            <div className="hero-stage">
-              <div className="hero-big-type" aria-hidden="true">
-                <span className="hero-big-word">BUILD</span>
-                <span className="hero-big-word">DEFEND</span>
-              </div>
-
-              {/* Left Intro Copy */}
-              <div className="hero-left-info">
-                <div className="hero-kicker">Cybersecurity · AI Agents</div>
-                <h1 className="hero-name">{profile.fullName}</h1>
-                <p className="hero-desc">{profile.summary}</p>
-                <div className="hero-cta-row">
-                  <a href="#projects" className="btn btn-dark">
-                    View Projects <ArrowRight size={15} />
-                  </a>
-                  <a href="#experience" className="btn btn-outline">
-                    Experience
-                  </a>
-                </div>
-              </div>
-
-              {/* Center Formal Portrait */}
-              <div className="hero-portrait-center">
-                <div className="portrait-card">
-                  <PhotoSlot
-                    src={profile.profilePhotoPath}
-                    alt={profile.fullName}
-                    label="PORTRAIT"
-                    variant="portrait"
-                    objectPosition="center top"
-                  />
-                </div>
-              </div>
-
-              {/* Right Quick Meta */}
-              <div className="hero-right-info">
-                <span className="hero-role-pill">Open to Roles</span>
-                <div className="hero-meta-list">
-                  <span className="hero-meta-item">
-                    {profile.location}
-                    <MapPin size={14} color="#9c563f" />
-                  </span>
-                  <span className="hero-meta-item">
-                    <a href={profile.phoneHref}>{profile.phone}</a>
-                    <Phone size={14} color="#9c563f" />
-                  </span>
-                  <span className="hero-meta-item">
-                    <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                      LinkedIn Profile
-                    </a>
-                    <LinkedInIcon size={14} color="#9c563f" />
-                  </span>
-                </div>
-              </div>
+        {/* BAND 1: FULL-BLEED HERO (Borderless Cutout Portrait + Bold Parallax Typography) */}
+        <section className="hero-full">
+          <div className="hero-canvas">
+            <div className="hero-giant-text" aria-hidden="true">
+              <span
+                className="hero-giant-word"
+                style={{ transform: `translate3d(${-parallaxOffset * 0.45}px, 0, 0)` }}
+              >
+                CYBER
+              </span>
+              <span
+                className="hero-giant-word right"
+                style={{ transform: `translate3d(${parallaxOffset * 0.45}px, 0, 0)` }}
+              >
+                AI
+              </span>
             </div>
 
-            {/* Stats Bar */}
-            <div className="hero-stats-bar">
-              {stats.map((item) => (
-                <div key={item.label} className="stat-pill-card">
-                  <div className="stat-value">{item.value}</div>
-                  <div className="stat-label">{item.label}</div>
-                </div>
-              ))}
+            <div className="hero-cutout-wrap">
+              <img
+                src={profile.profilePhotoPath}
+                alt={profile.fullName}
+                className="hero-cutout-img"
+                style={{ transform: `translate3d(0, ${parallaxOffset * 0.14}px, 0)` }}
+              />
+            </div>
+
+            <div className="hero-corner-left">
+              <div className="hero-kicker">Penetration Testing · OSINT · LLMs</div>
+              <h1>{profile.fullName}</h1>
+              <p>
+                Cybersecurity professional &amp; B.Tech. graduate building AI-powered security agents for automated defense and reconnaissance.
+              </p>
+              <a href="#projects" className="btn btn-dark">
+                Explore Work <ArrowRight size={14} />
+              </a>
+            </div>
+
+            <div className="hero-corner-right">
+              <span className="hero-corner-link">
+                {profile.location}
+                <MapPin size={14} />
+              </span>
+              <a href={profile.phoneHref} className="hero-corner-link">
+                {profile.phone}
+                <Phone size={14} />
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="hero-corner-link">
+                LinkedIn Profile
+                <LinkedInIcon size={14} />
+              </a>
+            </div>
+          </div>
+
+          <div className="hero-bottom-strip">
+            <div className="container">
+              <div className="hero-metrics-row">
+                {stats.map((item) => (
+                  <div key={item.label}>
+                    <div className="metric-num">{item.value}</div>
+                    <div className="metric-lbl">{item.label}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Band 2: Experience Showcase */}
-        <section id="experience" className="section band-soft">
+        {/* BAND 2: FIELD EXPERIENCE */}
+        <section id="experience" className="band-experience">
+          <div
+            className="band-bg-word"
+            aria-hidden="true"
+            style={{ transform: `translate(-50%, -50%) translate3d(${(scrollY - 700) * 0.1}px, 0, 0)` }}
+          >
+            NEGD · MEITY
+          </div>
+
           <div className="container">
-            <div className="editorial-section-head">
-              <span className="kicker-mono">01 / Experience</span>
-              <h2 className="editorial-title">Field Experience</h2>
-              <p className="editorial-subtitle">
-                Building AI-powered security automation and OSINT tooling for national e-governance initiatives.
-              </p>
-            </div>
-
             {experiences.map((exp) => (
-              <article key={exp.role} className="exp-showcase">
-                <span className="exp-bg-word" aria-hidden="true">
-                  NEGD
-                </span>
-
+              <div key={exp.role} className="exp-grid">
                 <div>
-                  <h3 className="exp-role">{exp.role}</h3>
+                  <span className="section-label">01 / Experience</span>
+                  <h2 className="big-heading">{exp.role}</h2>
                   <div className="exp-org">{exp.organization}</div>
                   <span className="exp-period">{exp.period}</span>
 
@@ -292,14 +313,14 @@ export function App() {
 
                   <div className="tags-row">
                     {exp.tags.map((tag) => (
-                      <span key={tag} className="tag tag-accent">
+                      <span key={tag} className="tag">
                         {tag}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                <div className="exp-photo-frame">
+                <div className="exp-photo-clean">
                   <PhotoSlot
                     src={exp.photoPath}
                     alt={`${exp.role} at ${exp.organization}`}
@@ -307,24 +328,21 @@ export function App() {
                     objectPosition="center top"
                   />
                 </div>
-              </article>
+              </div>
             ))}
           </div>
         </section>
 
-        {/* Band 3: Projects ("FIND YOUR CUP" editorial card grid) */}
-        <section id="projects" className="section">
+        {/* BAND 3: PROJECTS CAROUSEL ("FIND YOUR CUP" style) */}
+        <section id="projects" className="band-projects">
           <div className="container">
-            <div className="editorial-section-head">
-              <span className="kicker-mono">02 / Selected Work</span>
-              <h2 className="editorial-title">
-                Explore My
+            <div className="center-head">
+              <span className="section-label">02 / Selected Work</span>
+              <h2 className="stacked-title">
+                EXPLORE MY
                 <br />
-                Projects
+                <span>PROJECTS</span>
               </h2>
-              <p className="editorial-subtitle">
-                AI security agents, deep learning diagnostics, IoT defense, and climate forecasting.
-              </p>
             </div>
 
             <div className="filter-bar" role="tablist" aria-label="Filter projects">
@@ -335,72 +353,101 @@ export function App() {
                   role="tab"
                   aria-selected={activeCategory === cat}
                   className={`filter-btn ${activeCategory === cat ? 'active' : ''}`}
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    setActiveSlide(0);
+                  }}
                 >
                   {cat}
                 </button>
               ))}
             </div>
 
-            <div className="projects-grid">
-              {filteredProjects.map((project) => (
-                <article
-                  key={project.id}
-                  className="project-card"
-                  onClick={() => setSelectedProject(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedProject(project);
-                    }
-                  }}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`View details for ${project.title}`}
+            <div className="carousel-shell">
+              {filteredProjects.length > 1 && (
+                <button
+                  type="button"
+                  className="carousel-arrow"
+                  aria-label="Previous project"
+                  onClick={handlePrev}
                 >
-                  <div className="project-thumb">
-                    <PhotoSlot
-                      src={project.photoPath}
-                      alt={project.title}
-                      label={project.category.toUpperCase()}
-                    />
-                  </div>
-                  <div className="project-body">
-                    <div className="project-category">{project.category}</div>
-                    <h3 className="project-title">{project.title}</h3>
-                    <p className="project-desc">{project.summary}</p>
-                    <div className="tags-row" style={{ marginBottom: '1rem' }}>
-                      {project.tags.slice(0, 3).map((tag) => (
-                        <span key={tag} className="tag">
-                          {tag}
-                        </span>
-                      ))}
+                  <ArrowLeft size={18} />
+                </button>
+              )}
+
+              <div className="carousel-track">
+                {visibleProjects.map((project, idx) => (
+                  <article
+                    key={project.id}
+                    className={`showcase-card ${idx === 1 || visibleProjects.length === 1 ? 'featured' : ''}`}
+                    onClick={() => setSelectedProject(project)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProject(project);
+                      }
+                    }}
+                  >
+                    <div className="showcase-thumb">
+                      <PhotoSlot
+                        src={project.photoPath}
+                        alt={project.title}
+                        label={project.category.toUpperCase()}
+                      />
                     </div>
-                    <div className="project-card-foot">
-                      <span>View Case Details</span>
-                      <ArrowRight size={15} color="#9c563f" />
+                    <div className="showcase-body">
+                      <div className="showcase-cat">{project.category}</div>
+                      <h3 className="showcase-title">{project.title}</h3>
+                      <p className="showcase-desc">{project.summary}</p>
+                      <button type="button" className="btn btn-dark btn-sm" style={{ alignSelf: 'flex-start' }}>
+                        Inspect <ArrowRight size={13} />
+                      </button>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
+              </div>
+
+              {filteredProjects.length > 1 && (
+                <button
+                  type="button"
+                  className="carousel-arrow"
+                  aria-label="Next project"
+                  onClick={handleNext}
+                >
+                  <ArrowRight size={18} />
+                </button>
+              )}
             </div>
+
+            {filteredProjects.length > 1 && (
+              <div className="carousel-dots" aria-label="Project slides">
+                {filteredProjects.map((p, idx) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`dot-btn ${idx === safeIndex ? 'active' : ''}`}
+                    aria-label={`Show ${p.title}`}
+                    onClick={() => setActiveSlide(idx)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Band 4: Skills & Arsenal */}
-        <section id="skills" className="section band-soft">
+        {/* BAND 4: SKILLS */}
+        <section id="skills" className="band-skills">
           <div className="container">
-            <div className="editorial-section-head">
-              <span className="kicker-mono">03 / Capabilities</span>
-              <h2 className="editorial-title">Technical Arsenal</h2>
-              <p className="editorial-subtitle">
-                Offensive cybersecurity fundamentals paired with LLM agent development.
-              </p>
+            <div className="center-head">
+              <span className="section-label">03 / Capabilities</span>
+              <h2 className="big-heading">Technical Arsenal</h2>
             </div>
 
             <div className="skills-grid">
               {skillGroups.map((group) => (
-                <div key={group.title} className="editorial-card">
+                <div key={group.title} className="skill-panel">
                   <div className="skill-head">
                     <div className="skill-icon">{renderSkillIcon(group.icon)}</div>
                     <h3 className="skill-title">{group.title}</h3>
@@ -418,16 +465,16 @@ export function App() {
           </div>
         </section>
 
-        {/* Band 5: Education, Certifications & Achievements */}
-        <section id="credentials" className="section">
+        {/* BAND 5: CREDENTIALS */}
+        <section id="credentials" className="band-credentials">
           <div className="container">
-            <div className="editorial-section-head">
-              <span className="kicker-mono">04 / Background</span>
-              <h2 className="editorial-title">Credentials &amp; Honors</h2>
+            <div className="center-head">
+              <span className="section-label">04 / Background</span>
+              <h2 className="big-heading">Education &amp; Honors</h2>
             </div>
 
-            <div className="two-col-grid">
-              <div className="editorial-card">
+            <div className="two-col">
+              <div className="skill-panel">
                 <div className="skill-head">
                   <div className="skill-icon">
                     <GraduationCap size={18} />
@@ -447,8 +494,8 @@ export function App() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div className="editorial-card">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+                <div className="skill-panel">
                   <div className="skill-head">
                     <div className="skill-icon">
                       <Award size={18} />
@@ -467,7 +514,7 @@ export function App() {
                   </ul>
                 </div>
 
-                <div className="editorial-card">
+                <div className="skill-panel">
                   <div className="skill-head">
                     <div className="skill-icon">
                       <Trophy size={18} />
@@ -490,52 +537,49 @@ export function App() {
           </div>
         </section>
 
-        {/* Band 6: Contact */}
-        <section id="contact" className="section band-soft">
+        {/* BAND 6: ESPRESSO DARK CONTACT FINALE */}
+        <section id="contact" className="band-contact">
           <div className="container">
-            <div className="editorial-section-head">
-              <span className="kicker-mono">05 / Connect</span>
-              <h2 className="editorial-title">Let&apos;s Work Together</h2>
-              <p className="editorial-subtitle">
-                Reach out for cybersecurity roles, AI agent collaborations, or research discussions.
-              </p>
-            </div>
+            <span className="section-label" style={{ color: '#e5a98b' }}>
+              05 / Connect
+            </span>
+            <h2 className="big-heading">Let&apos;s Work Together</h2>
 
             <div className="contact-grid">
               <div>
-                <div className="contact-item">
-                  <div className="contact-item-icon">
+                <div className="contact-row">
+                  <div className="contact-icon">
                     <Phone size={18} />
                   </div>
                   <div>
-                    <div className="contact-item-label">Phone</div>
-                    <a href={profile.phoneHref} className="contact-item-value">
+                    <div className="contact-label">Phone</div>
+                    <a href={profile.phoneHref} className="contact-val">
                       {profile.phone}
                     </a>
                   </div>
                 </div>
 
-                <div className="contact-item">
-                  <div className="contact-item-icon">
+                <div className="contact-row">
+                  <div className="contact-icon">
                     <MapPin size={18} />
                   </div>
                   <div>
-                    <div className="contact-item-label">Location</div>
-                    <div className="contact-item-value">{profile.location}</div>
+                    <div className="contact-label">Location</div>
+                    <div className="contact-val">{profile.location}</div>
                   </div>
                 </div>
 
-                <div className="contact-item">
-                  <div className="contact-item-icon">
+                <div className="contact-row">
+                  <div className="contact-icon">
                     <LinkedInIcon size={18} />
                   </div>
                   <div>
-                    <div className="contact-item-label">LinkedIn</div>
+                    <div className="contact-label">LinkedIn</div>
                     <a
                       href={profile.linkedin}
                       target="_blank"
                       rel="noreferrer"
-                      className="contact-item-value"
+                      className="contact-val"
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                     >
                       {profile.linkedinLabel}
@@ -545,7 +589,7 @@ export function App() {
                 </div>
               </div>
 
-              <form className="editorial-card" onSubmit={handleContactSubmit}>
+              <form className="contact-form" onSubmit={handleContactSubmit}>
                 <div className="form-grid">
                   <div className="form-field">
                     <label htmlFor="name">Name</label>
@@ -599,8 +643,8 @@ export function App() {
                   />
                 </div>
 
-                <button type="submit" className="btn btn-dark" disabled={submitting}>
-                  <Send size={15} />
+                <button type="submit" className="btn btn-cream" disabled={submitting}>
+                  <Send size={14} />
                   {submitting ? 'Sending...' : 'Send Message'}
                 </button>
 
@@ -611,6 +655,10 @@ export function App() {
                 )}
               </form>
             </div>
+
+            <footer className="footer">
+              © {new Date().getFullYear()} {profile.fullName} · Cybersecurity &amp; AI Portfolio
+            </footer>
           </div>
         </section>
       </main>
@@ -642,11 +690,11 @@ export function App() {
               />
             </div>
 
-            <div className="project-category">{selectedProject.category}</div>
-            <h3 id="modal-project-title" className="exp-role" style={{ marginBottom: '0.65rem' }}>
+            <div className="showcase-cat">{selectedProject.category}</div>
+            <h3 id="modal-project-title" className="big-heading" style={{ fontSize: '1.7rem' }}>
               {selectedProject.title}
             </h3>
-            <p className="hero-desc" style={{ marginBottom: '1rem' }}>
+            <p className="showcase-desc" style={{ marginBottom: '1rem' }}>
               {selectedProject.summary}
             </p>
             <ul className="exp-list">
@@ -656,7 +704,7 @@ export function App() {
             </ul>
             <div className="tags-row">
               {selectedProject.tags.map((tag) => (
-                <span key={tag} className="tag tag-accent">
+                <span key={tag} className="tag">
                   {tag}
                 </span>
               ))}
@@ -664,12 +712,6 @@ export function App() {
           </div>
         </div>
       )}
-
-      <footer className="footer">
-        <div className="container">
-          © {new Date().getFullYear()} {profile.fullName} · Cybersecurity &amp; AI Portfolio
-        </div>
-      </footer>
     </>
   );
 }
