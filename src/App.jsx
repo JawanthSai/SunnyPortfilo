@@ -22,13 +22,13 @@ import {
   certifications,
   education,
   experiences,
-  gallery,
   profile,
   projects,
   skillGroups,
   stats,
 } from './data/portfolio';
 import { PhotoSlot } from './components/PhotoSlot';
+import { ProjectDiagram } from './components/ProjectDiagram';
 import { CyberBackground } from './components/CyberBackground';
 import { submitContactMessage } from './lib/firebase';
 
@@ -359,11 +359,7 @@ export function App() {
                   aria-label={`View details for ${project.title}`}
                 >
                   <div className="project-thumb">
-                    <PhotoSlot
-                      src={project.photoPath}
-                      alt={project.title}
-                      label={project.category.toUpperCase()}
-                    />
+                    <ProjectDiagram projectId={project.id} />
                   </div>
                   <div className="project-body">
                     <div className="project-category">{project.category}</div>
@@ -490,46 +486,12 @@ export function App() {
           </div>
         </section>
 
-        {/* Gallery Section */}
-        <section id="gallery" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div className="section-kicker">
-                <Terminal size={14} /> 05 / Gallery
-              </div>
-              <h2 className="section-title">Beyond the Terminal</h2>
-              <p className="section-subtitle">
-                Moments outside security research, labs, and codebases.
-              </p>
-            </div>
-
-            <div className="gallery-grid">
-              {gallery.map((photo) => (
-                <figure key={photo.src} className="card gallery-card">
-                  <div className="gallery-frame">
-                    <PhotoSlot
-                      src={photo.src}
-                      alt={photo.alt}
-                      label={photo.tag}
-                      objectPosition={photo.objectPosition}
-                    />
-                  </div>
-                  <figcaption className="gallery-caption">
-                    <span className="gallery-tag">{photo.tag}</span>
-                    <span>{photo.caption}</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* Contact Section */}
         <section id="contact" className="section">
           <div className="container">
             <div className="section-header">
               <div className="section-kicker">
-                <Terminal size={14} /> 06 / Contact
+                <Terminal size={14} /> 05 / Contact
               </div>
               <h2 className="section-title">Get in Touch</h2>
               <p className="section-subtitle">
@@ -671,12 +633,7 @@ export function App() {
             </button>
 
             <div className="modal-image">
-              <PhotoSlot
-                src={selectedProject.photoPath}
-                alt={selectedProject.title}
-                label={selectedProject.category.toUpperCase()}
-                hint={`Add public/photos/${selectedProject.photoHint}`}
-              />
+              <ProjectDiagram projectId={selectedProject.id} />
             </div>
 
             <div className="project-category">{selectedProject.category}</div>

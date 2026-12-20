@@ -980,6 +980,15 @@ img {
   color: var(--text-muted);
 }
 
+.project-diagram-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.14), transparent 68%),
+    linear-gradient(155deg, #0b1624 0%, #050a11 100%);
+}
+
 /* Gallery */
 .gallery-grid {
   display: grid;
