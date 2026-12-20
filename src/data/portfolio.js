@@ -14,7 +14,7 @@ export const profile = {
 
 export const stats = [
   { value: '6 mos', label: 'NEGD / MeitY Internship' },
-  { value: '8.09', label: 'B.Tech. CGPA (Cybersecurity)' },
+  { value: '8.21', label: 'B.Tech. CGPA (Cybersecurity)' },
   { value: '5+', label: 'Security, AI & IoT Projects' },
   { value: '1st', label: 'IBM Technical Symposium' },
 ];
@@ -167,7 +167,7 @@ export const education = [
     degree: 'B.Tech. in Computer Science (Cybersecurity)',
     institution: 'Kalasalingam University of Research and Education',
     period: '2021 – 2025',
-    score: 'CGPA: 8.09',
+    score: 'CGPA: 8.21',
   },
   {
     degree: 'Senior Secondary (MPC)',
