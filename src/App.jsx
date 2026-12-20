@@ -28,7 +28,6 @@ import {
   stats,
 } from './data/portfolio';
 import { PhotoSlot } from './components/PhotoSlot';
-import { ProjectDiagram } from './components/ProjectDiagram';
 import { CyberBackground } from './components/CyberBackground';
 import { submitContactMessage } from './lib/firebase';
 
@@ -359,7 +358,11 @@ export function App() {
                   aria-label={`View details for ${project.title}`}
                 >
                   <div className="project-thumb">
-                    <ProjectDiagram projectId={project.id} />
+                    <PhotoSlot
+                      src={project.photoPath}
+                      alt={project.title}
+                      label={project.category.toUpperCase()}
+                    />
                   </div>
                   <div className="project-body">
                     <div className="project-category">{project.category}</div>
@@ -633,7 +636,11 @@ export function App() {
             </button>
 
             <div className="modal-image">
-              <ProjectDiagram projectId={selectedProject.id} />
+              <PhotoSlot
+                src={selectedProject.photoPath}
+                alt={selectedProject.title}
+                label={selectedProject.category.toUpperCase()}
+              />
             </div>
 
             <div className="project-category">{selectedProject.category}</div>
