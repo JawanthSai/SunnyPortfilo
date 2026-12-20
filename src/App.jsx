@@ -22,12 +22,14 @@ import {
   certifications,
   education,
   experiences,
+  gallery,
   profile,
   projects,
   skillGroups,
   stats,
 } from './data/portfolio';
 import { PhotoSlot } from './components/PhotoSlot';
+import { CyberBackground } from './components/CyberBackground';
 import { submitContactMessage } from './lib/firebase';
 
 const navLinks = [
@@ -140,6 +142,7 @@ export function App() {
 
   return (
     <>
+      <CyberBackground />
       {/* Navbar */}
       <header className="navbar">
         <div className="container">
@@ -235,8 +238,8 @@ export function App() {
                       src={profile.profilePhotoPath}
                       alt={profile.fullName}
                       label="PORTRAIT SLOT"
-                      hint="Add public/photos/profile.jpg"
                       variant="portrait"
+                      objectPosition="center top"
                     />
                   </div>
                   <div className="hero-floating-badge">
@@ -303,7 +306,7 @@ export function App() {
                     src={exp.photoPath}
                     alt={`${exp.role} at ${exp.organization}`}
                     label="EXPERIENCE PHOTO"
-                    hint="Add public/photos/experience-negd.jpg"
+                    objectPosition="center top"
                   />
                 </div>
               </article>
@@ -360,7 +363,6 @@ export function App() {
                       src={project.photoPath}
                       alt={project.title}
                       label={project.category.toUpperCase()}
-                      hint={`Add public/photos/${project.photoHint}`}
                     />
                   </div>
                   <div className="project-body">
@@ -488,12 +490,46 @@ export function App() {
           </div>
         </section>
 
+        {/* Gallery Section */}
+        <section id="gallery" className="section">
+          <div className="container">
+            <div className="section-header">
+              <div className="section-kicker">
+                <Terminal size={14} /> 05 / Gallery
+              </div>
+              <h2 className="section-title">Beyond the Terminal</h2>
+              <p className="section-subtitle">
+                Moments outside security research, labs, and codebases.
+              </p>
+            </div>
+
+            <div className="gallery-grid">
+              {gallery.map((photo) => (
+                <figure key={photo.src} className="card gallery-card">
+                  <div className="gallery-frame">
+                    <PhotoSlot
+                      src={photo.src}
+                      alt={photo.alt}
+                      label={photo.tag}
+                      objectPosition={photo.objectPosition}
+                    />
+                  </div>
+                  <figcaption className="gallery-caption">
+                    <span className="gallery-tag">{photo.tag}</span>
+                    <span>{photo.caption}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Contact Section */}
         <section id="contact" className="section">
           <div className="container">
             <div className="section-header">
               <div className="section-kicker">
-                <Terminal size={14} /> 05 / Contact
+                <Terminal size={14} /> 06 / Contact
               </div>
               <h2 className="section-title">Get in Touch</h2>
               <p className="section-subtitle">

@@ -195,3 +195,20 @@ export const achievements = [
   { title: 'Second Prize — Mini Project Competition', detail: 'IBM Technical Symposium' },
   { title: 'Participant', detail: '24-Hour National Hackathon' },
 ];
+
+export const gallery = [
+  {
+    src: '/photos/gallery-color.jpg',
+    alt: 'Sankarayougi Srivastewar — Heritage Architecture (Color)',
+    caption: 'Beyond the Terminal · Heritage Edition',
+    tag: 'FRAME // 01',
+    objectPosition: 'right center',
+  },
+  {
+    src: '/photos/gallery-bw.jpg',
+    alt: 'Sankarayougi Srivastewar — Monochrome Portrait',
+    caption: 'Beyond the Terminal · Monochrome',
+    tag: 'FRAME // 02',
+    objectPosition: 'right center',
+  },
+];
