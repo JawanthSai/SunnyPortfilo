@@ -1,55 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  Award,
-  Brain,
-  Code2,
-  ExternalLink,
-  GraduationCap,
-  MapPin,
-  Menu,
+  ArrowUpRight,
+  Briefcase,
+  Check,
+  Copy,
+  FolderKanban,
+  Mail,
   Phone,
   Send,
-  Shield,
-  ShieldCheck,
-  Terminal,
-  Trophy,
-  Users,
-  Wrench,
+  User,
   X,
 } from 'lucide-react';
-import {
-  achievements,
-  certifications,
-  education,
-  experiences,
-  profile,
-  projects,
-  skillGroups,
-  stats,
-} from './data/portfolio';
-import { PhotoSlot } from './components/PhotoSlot';
-import { VideoBackground } from './components/VideoBackground';
+import { profile, projects, skillGroups, workTabs } from './data/portfolio';
+import { AsciiOcean } from './components/AsciiOcean';
 import { submitContactMessage } from './lib/firebase';
 
-const navLinks = [
-  { href: '#about', label: 'About' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#projects', label: 'Projects' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#credentials', label: 'Credentials' },
-  { href: '#contact', label: 'Contact' },
-];
+const VIEWS = ['home', 'work', 'projects', 'contact'];
 
-const categories = ['All', 'AI & Security', 'IoT Security', 'Machine Learning'];
+function getInitialView() {
+  const hash = window.location.hash.replace('#', '');
+  return VIEWS.includes(hash) ? hash : 'home';
+}
 
-function LinkedInIcon({ size = 16, color = 'currentColor' }) {
+function LinkedInIcon({ size = 14 }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -62,41 +42,144 @@ function LinkedInIcon({ size = 16, color = 'currentColor' }) {
   );
 }
 
-function renderSkillIcon(icon) {
-  switch (icon) {
-    case 'shield':
-      return <Shield size={18} />;
-    case 'brain':
-      return <Brain size={18} />;
-    case 'code':
-      return <Code2 size={18} />;
-    case 'wrench':
-      return <Wrench size={18} />;
-    case 'users':
-      return <Users size={18} />;
-    default:
-      return <Code2 size={18} />;
-  }
+function useIstClock() {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const fmt = () =>
+      new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(new Date()) + ' IST';
+    setTime(fmt());
+    const id = setInterval(() => setTime(fmt()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
 }
 
 export function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [view, setView] = useState(getInitialView);
+  const [activeWorkId, setActiveWorkId] = useState(workTabs[0].id);
+  const [activeProjectId, setActiveProjectId] = useState(projects[0].id);
+  const [modal, setModal] = useState(null); // null | 'about' | 'experience' | 'case-study' | 'contact-form'
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
+  const [cmdIndex, setCmdIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
 
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
+  const [formState, setFormState] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [formFeedback, setFormFeedback] = useState(null);
 
-  const filteredProjects =
-    activeCategory === 'All'
-      ? projects
-      : projects.filter((p) => p.category === activeCategory);
+  const istTime = useIstClock();
+
+  const activeWork = useMemo(
+    () => workTabs.find((w) => w.id === activeWorkId) || workTabs[0],
+    [activeWorkId]
+  );
+
+  const activeProject = useMemo(
+    () => projects.find((p) => p.id === activeProjectId) || projects[0],
+    [activeProjectId]
+  );
+
+  const navigate = (nextView) => {
+    setView(nextView);
+    window.history.replaceState(null, '', `#${nextView}`);
+  };
+
+  const commands = useMemo(
+    () => [
+      { id: 'home', label: 'Home', key: '0', action: () => navigate('home') },
+      { id: 'work', label: 'Work & Credentials', key: '1', action: () => navigate('work') },
+      { id: 'projects', label: 'Projects Showcase', key: '2', action: () => navigate('projects') },
+      { id: 'contact', label: 'Contact', key: '3', action: () => navigate('contact') },
+      { id: 'about', label: 'Open About Me', key: 'A', action: () => setModal('about') },
+      {
+        id: 'message',
+        label: 'Send a Message (Firestore)',
+        key: 'M',
+        action: () => setModal('contact-form'),
+      },
+      {
+        id: 'linkedin',
+        label: 'Open LinkedIn Profile ↗',
+        key: 'L',
+        action: () => window.open(profile.linkedin, '_blank', 'noreferrer'),
+      },
+    ],
+    []
+  );
+
+  const filteredCommands = useMemo(() => {
+    const q = cmdQuery.trim().toLowerCase();
+    if (!q) return commands;
+    return commands.filter((c) => c.label.toLowerCase().includes(q));
+  }, [commands, cmdQuery]);
+
+  // Global keyboard shortcuts (0, 1, 2, 3, Ctrl/Cmd+K, Esc)
+  useEffect(() => {
+    const onHashChange = () => setView(getInitialView());
+    window.addEventListener('hashchange', onHashChange);
+
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      const isInput = tag === 'INPUT' || tag === 'TEXTAREA';
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+        setCmdQuery('');
+        setCmdIndex(0);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (cmdOpen) {
+          setCmdOpen(false);
+        } else if (modal) {
+          setModal(null);
+        }
+        return;
+      }
+
+      if (cmdOpen) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setCmdIndex((i) => (i + 1) % Math.max(1, filteredCommands.length));
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setCmdIndex((i) => (i - 1 + filteredCommands.length) % Math.max(1, filteredCommands.length));
+        } else if (e.key === 'Enter' && filteredCommands[cmdIndex]) {
+          e.preventDefault();
+          filteredCommands[cmdIndex].action();
+          setCmdOpen(false);
+        }
+        return;
+      }
+
+      if (isInput || modal) return;
+
+      if (e.key === '0') navigate('home');
+      if (e.key === '1') navigate('work');
+      if (e.key === '2') navigate('projects');
+      if (e.key === '3') navigate('contact');
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [cmdOpen, modal, filteredCommands, cmdIndex]);
+
+  function handleCopyPhone() {
+    navigator.clipboard?.writeText(profile.phone);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
 
   async function handleContactSubmit(e) {
     e.preventDefault();
@@ -120,19 +203,19 @@ export function App() {
       if (result === 'saved') {
         setFormFeedback({
           type: 'success',
-          text: 'Message sent securely! Thank you for reaching out.',
+          text: 'Message saved securely to Firebase Firestore.',
         });
         setFormState({ name: '', email: '', subject: '', message: '' });
       } else {
         setFormFeedback({
           type: 'info',
-          text: 'Firebase config (.env.local) is not connected yet. Add your SUNNY project web keys to enable live submissions, or reach out directly via LinkedIn or phone.',
+          text: 'Add your SUNNY Firebase keys in .env.local to enable live submissions, or reach out via LinkedIn / phone.',
         });
       }
     } catch {
       setFormFeedback({
         type: 'error',
-        text: 'Could not send message right now. Please try again or reach out via LinkedIn.',
+        text: 'Could not send message right now. Please try LinkedIn or phone.',
       });
     } finally {
       setSubmitting(false);
@@ -140,534 +223,615 @@ export function App() {
   }
 
   return (
-    <>
-      <VideoBackground />
-      {/* Navbar */}
-      <header className="navbar">
-        <div className="container">
-          <div className="navbar-inner">
-            <a href="#top" className="brand">
-              <Terminal size={18} className="brand-icon" />
-              {profile.shortBrand} <span>// SEC</span>
-            </a>
+    <div className="spa-shell">
+      <div className="ambient-glow" aria-hidden="true" />
 
-            <nav aria-label="Primary navigation">
-              <ul className="nav-links">
-                {navLinks.map((link) => (
-                  <li key={link.href}>
-                    <a href={link.href}>{link.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+      {/* FIXED HEADER */}
+      <header className="site-header">
+        <button
+          type="button"
+          className="brand-monogram"
+          onClick={() => navigate('home')}
+          aria-label="Go to Home (shortcut 0)"
+          title="Home (0)"
+        >
+          {profile.firstInitial.toLowerCase()}
+        </button>
 
+        <div className="header-right">
+          <nav className="nav-pill" aria-label="Primary navigation">
             <button
               type="button"
-              className="menu-toggle"
-              aria-label="Toggle menu"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              className={`nav-tab ${view === 'work' ? 'active' : ''}`}
+              onClick={() => navigate('work')}
             >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              <span className="nav-tab-num">01</span> WORK
             </button>
-          </div>
+            <button
+              type="button"
+              className={`nav-tab ${view === 'projects' ? 'active' : ''}`}
+              onClick={() => navigate('projects')}
+            >
+              <span className="nav-tab-num">02</span> PROJECTS
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${view === 'contact' ? 'active' : ''}`}
+              onClick={() => navigate('contact')}
+            >
+              <span className="nav-tab-num">03</span> CONTACT
+            </button>
+          </nav>
 
-          <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
-                {link.label}
-              </a>
-            ))}
-          </div>
+          <button
+            type="button"
+            className="cmd-keycap"
+            onClick={() => {
+              setCmdOpen(true);
+              setCmdQuery('');
+              setCmdIndex(0);
+            }}
+            aria-label="Open command palette"
+          >
+            CTRL K
+          </button>
         </div>
       </header>
 
-      <main id="top">
-        {/* Hero Section */}
-        <section className="hero">
-          <div className="container">
-            <div className="hero-grid">
-              <div>
-                <div className="status-pill">
-                  <span className="pulse-dot" />
-                  Available for Cybersecurity &amp; AI Roles
-                </div>
-
-                <h1 className="hero-title">
-                  {profile.fullName.split(' ')[0]}{' '}
-                  <span className="gradient-text">
-                    {profile.fullName.split(' ').slice(1).join(' ')}
-                  </span>
-                </h1>
-
-                <p className="hero-role">{profile.role}</p>
-
-                <p className="hero-summary">{profile.summary}</p>
-
-                <div className="hero-actions">
-                  <a href="#projects" className="btn btn-primary">
-                    Explore Projects
-                  </a>
-                  <a href="#contact" className="btn btn-secondary">
-                    Get in Touch
-                  </a>
-                </div>
-
-                <div className="hero-meta">
-                  <span className="hero-meta-item">
-                    <MapPin size={15} color="#10b981" />
-                    {profile.location}
-                  </span>
-                  <span className="hero-meta-item">
-                    <Phone size={15} color="#10b981" />
-                    <a href={profile.phoneHref}>{profile.phone}</a>
-                  </span>
-                  <span className="hero-meta-item">
-                    <LinkedInIcon size={15} color="#10b981" />
-                    <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                      LinkedIn Profile
-                    </a>
-                  </span>
-                </div>
-              </div>
-
-              <div className="hero-photo-wrapper">
-                <div className="hero-photo-frame">
-                  <div className="hero-photo-inner">
-                    <PhotoSlot
-                      src={profile.profilePhotoPath}
-                      alt={profile.fullName}
-                      label="PORTRAIT SLOT"
-                      variant="portrait"
-                      objectPosition="center top"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Stats Strip */}
-            <div id="about" className="stats-grid">
-              {stats.map((item) => (
-                <div key={item.label} className="card stat-card">
-                  <div className="stat-value">{item.value}</div>
-                  <div className="stat-label">{item.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Experience Section */}
-        <section id="experience" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div className="section-kicker">
-                <Terminal size={14} /> 01 / Experience
-              </div>
-              <h2 className="section-title">Work Experience</h2>
-              <p className="section-subtitle">
-                Hands-on national e-governance cybersecurity and AI agent engineering experience.
-              </p>
-            </div>
-
-            {experiences.map((exp) => (
-              <article key={exp.role} className="card experience-card">
-                <div>
-                  <div className="exp-header">
-                    <div>
-                      <h3 className="exp-role">{exp.role}</h3>
-                      <div className="exp-org">{exp.organization}</div>
-                    </div>
-                    <span className="exp-period">{exp.period}</span>
-                  </div>
-
-                  <ul className="exp-list">
-                    {exp.bullets.map((bullet, idx) => (
-                      <li key={idx}>{bullet}</li>
-                    ))}
-                  </ul>
-
-                  <div className="tags-row">
-                    {exp.tags.map((tag) => (
-                      <span key={tag} className="tag">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="exp-photo-box">
-                  <PhotoSlot
-                    src={exp.photoPath}
-                    alt={`${exp.role} at ${exp.organization}`}
-                    label="EXPERIENCE PHOTO"
-                    objectPosition="center top"
-                  />
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Projects Section */}
-        <section id="projects" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div className="section-kicker">
-                <Terminal size={14} /> 02 / Projects
-              </div>
-              <h2 className="section-title">Featured Projects</h2>
-              <p className="section-subtitle">
-                AI security automation, IoT threat analysis, and deep learning builds. Click any card for details.
-              </p>
-            </div>
-
-            <div className="filter-bar" role="tablist" aria-label="Filter projects by category">
-              {categories.map((cat) => (
+      {/* ACTIVE VIEW STAGE */}
+      <main className="view-stage">
+        {view === 'home' && (
+          <section key="home" className="view-fade hero-view">
+            <div className="hero-content">
+              <h1 className="hero-name">{profile.fullName}</h1>
+              <p className="hero-subtitle">{profile.role}</p>
+              <p className="hero-bio">
+                {profile.shortBioPrefix}
+                <em>{profile.shortBioItalic1}</em>
+                {profile.shortBioMid}
+                <em>{profile.shortBioItalic2}</em>
+                {profile.shortBioEnd}{' '}
                 <button
-                  key={cat}
                   type="button"
-                  role="tab"
-                  aria-selected={activeCategory === cat}
-                  className={`filter-btn ${activeCategory === cat ? 'active' : ''}`}
-                  onClick={() => setActiveCategory(cat)}
+                  className="inline-accent-link"
+                  onClick={() => setModal('about')}
                 >
-                  {cat}
+                  The longer story ↗
                 </button>
-              ))}
-            </div>
-
-            <div className="projects-grid">
-              {filteredProjects.map((project) => (
-                <article
-                  key={project.id}
-                  className="card project-card"
-                  onClick={() => setSelectedProject(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedProject(project);
-                    }
-                  }}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`View details for ${project.title}`}
-                >
-                  <div className="project-thumb">
-                    <PhotoSlot
-                      src={project.photoPath}
-                      alt={project.title}
-                      label={project.category.toUpperCase()}
-                    />
-                  </div>
-                  <div className="project-body">
-                    <div className="project-category">{project.category}</div>
-                    <h3 className="project-title">{project.title}</h3>
-                    <p className="project-desc">{project.summary}</p>
-                    <div className="tags-row">
-                      {project.tags.slice(0, 3).map((tag) => (
-                        <span key={tag} className="tag tag-cyan">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Skills Section */}
-        <section id="skills" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div className="section-kicker">
-                <Terminal size={14} /> 03 / Arsenal
-              </div>
-              <h2 className="section-title">Technical Skills</h2>
-              <p className="section-subtitle">
-                Offensive security capabilities paired with modern LLM and software engineering foundations.
               </p>
-            </div>
 
-            <div className="skills-grid">
-              {skillGroups.map((group) => (
-                <div key={group.title} className="card">
-                  <div className="skill-group-header">
-                    <div className="skill-icon">{renderSkillIcon(group.icon)}</div>
-                    <h3 className="skill-group-title">{group.title}</h3>
-                  </div>
-                  <div className="tags-row">
-                    {group.items.map((item) => (
-                      <span key={item} className="tag">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Education, Certifications & Achievements */}
-        <section id="credentials" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div className="section-kicker">
-                <Terminal size={14} /> 04 / Credentials
+              <div className="hero-clock">
+                {profile.location.toUpperCase()} · {istTime}
               </div>
-              <h2 className="section-title">Education, Certifications &amp; Honors</h2>
+
+              <div className="hero-links-stack">
+                <div className="hero-links-row">
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-action-link"
+                  >
+                    <LinkedInIcon size={14} /> LINKEDIN
+                  </a>
+                  <a href={profile.phoneHref} className="text-action-link">
+                    <Phone size={14} /> PHONE
+                  </a>
+                  <button
+                    type="button"
+                    className="text-action-link"
+                    onClick={() => setModal('contact-form')}
+                  >
+                    <Mail size={14} /> MESSAGE
+                  </button>
+                </div>
+
+                <div className="hero-links-row">
+                  <button
+                    type="button"
+                    className="text-action-link"
+                    onClick={() => setModal('about')}
+                  >
+                    <User size={14} /> ABOUT ME
+                  </button>
+                  <button
+                    type="button"
+                    className="text-action-link"
+                    onClick={() => navigate('work')}
+                  >
+                    <Briefcase size={14} /> EXPERIENCE
+                  </button>
+                  <button
+                    type="button"
+                    className="text-action-link"
+                    onClick={() => navigate('projects')}
+                  >
+                    <FolderKanban size={14} /> PROJECTS
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div className="two-col-grid">
-              <div className="card">
-                <div className="skill-group-header">
-                  <div className="skill-icon">
-                    <GraduationCap size={18} />
-                  </div>
-                  <h3 className="skill-group-title">Education</h3>
-                </div>
-                <div className="timeline">
-                  {education.map((edu) => (
-                    <div key={edu.degree} className="timeline-item">
-                      <div className="timeline-period">{edu.period}</div>
-                      <h4 className="timeline-title">{edu.degree}</h4>
-                      <div className="timeline-meta">
-                        {edu.institution} · <strong>{edu.score}</strong>
-                      </div>
-                    </div>
+            <AsciiOcean />
+          </section>
+        )}
+
+        {view === 'work' && (
+          <section key="work" className="view-fade">
+            <div className="work-layout">
+              <div>
+                <h2 className="section-display-title">Work</h2>
+                <div className="hairline-rule" />
+                <div className="rail-list" role="tablist" aria-label="Experience tabs">
+                  {workTabs.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeWork.id === item.id}
+                      className={`rail-tab ${activeWork.id === item.id ? 'active' : ''}`}
+                      onClick={() => setActiveWorkId(item.id)}
+                    >
+                      <span className="rail-tab-top">
+                        <span className="rail-num">{item.index}</span>
+                        <span>{item.acronym}</span>
+                      </span>
+                      <span className="rail-sub">{item.shortName}</span>
+                    </button>
                   ))}
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div className="card">
-                  <div className="skill-group-header">
-                    <div className="skill-icon">
-                      <Award size={18} />
+              <article className="glass-panel work-card">
+                <div className="work-card-top">
+                  <div>
+                    <div className="ui-label muted-text">
+                      {activeWork.period} / {activeWork.location}
                     </div>
-                    <h3 className="skill-group-title">Certifications</h3>
                   </div>
-                  <ul className="clean-list">
-                    {certifications.map((cert) => (
-                      <li key={cert.name}>
-                        <ShieldCheck size={16} className="list-icon" />
-                        <span>
-                          <span className="list-title">{cert.name}</span> — {cert.issuer}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="work-kpi-block">
+                    <div className="kpi-numeral">{activeWork.kpiValue}</div>
+                    <div className="kpi-caption">{activeWork.kpiLabel}</div>
+                  </div>
                 </div>
 
-                <div className="card">
-                  <div className="skill-group-header">
-                    <div className="skill-icon">
-                      <Trophy size={18} />
-                    </div>
-                    <h3 className="skill-group-title">Achievements &amp; Activities</h3>
+                <h3 className="work-role-title">{activeWork.role}</h3>
+                <p className="work-org-line">{activeWork.organization}</p>
+
+                <ul className="dash-list">
+                  {activeWork.bullets.map((b, idx) => (
+                    <li key={idx}>{b}</li>
+                  ))}
+                </ul>
+
+                <div className="work-card-footer">
+                  <div className="stack-inline">
+                    <span className="ui-label accent-text" style={{ marginRight: '0.6rem' }}>
+                      STACK
+                    </span>
+                    {activeWork.stack}
                   </div>
-                  <ul className="clean-list">
-                    {achievements.map((ach) => (
-                      <li key={ach.title}>
-                        <Trophy size={16} className="list-icon" />
-                        <span>
-                          <span className="list-title">{ach.title}</span> — {ach.detail}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <button
+                    type="button"
+                    className="accent-pill-btn"
+                    onClick={() => setModal('experience')}
+                  >
+                    FULL EXPERIENCE <ArrowUpRight size={14} />
+                  </button>
                 </div>
-              </div>
+              </article>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* Contact Section */}
-        <section id="contact" className="section">
-          <div className="container">
-            <div className="section-header">
-              <div className="section-kicker">
-                <Terminal size={14} /> 05 / Contact
-              </div>
-              <h2 className="section-title">Get in Touch</h2>
-              <p className="section-subtitle">
-                Interested in collaborating on cybersecurity research, AI security agents, or full-time opportunities? Send a message.
-              </p>
-            </div>
-
-            <div className="contact-grid">
+        {view === 'projects' && (
+          <section key="projects" className="view-fade">
+            <div className="projects-layout">
               <div>
-                <div className="contact-item">
-                  <div className="contact-item-icon">
-                    <Phone size={18} />
-                  </div>
-                  <div>
-                    <div className="contact-item-label">Phone</div>
-                    <a href={profile.phoneHref} className="contact-item-value">
-                      {profile.phone}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="contact-item">
-                  <div className="contact-item-icon">
-                    <MapPin size={18} />
-                  </div>
-                  <div>
-                    <div className="contact-item-label">Location</div>
-                    <div className="contact-item-value">{profile.location}</div>
-                  </div>
-                </div>
-
-                <div className="contact-item">
-                  <div className="contact-item-icon">
-                    <LinkedInIcon size={18} />
-                  </div>
-                  <div>
-                    <div className="contact-item-label">LinkedIn</div>
-                    <a
-                      href={profile.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="contact-item-value"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+                <h2 className="section-display-title">Projects</h2>
+                <div className="hairline-rule" />
+                <div className="rail-list" role="tablist" aria-label="Projects list">
+                  {projects.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeProject.id === p.id}
+                      className={`rail-tab ${activeProject.id === p.id ? 'active' : ''}`}
+                      onClick={() => setActiveProjectId(p.id)}
                     >
-                      {profile.linkedinLabel}
-                      <ExternalLink size={14} />
-                    </a>
-                  </div>
+                      <span className="rail-tab-top">
+                        <span className="rail-num">{p.index}</span>
+                        <span>{p.shortTitle}</span>
+                      </span>
+                      <span className="rail-sub">{p.category}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <form className="card" onSubmit={handleContactSubmit}>
-                <div className="form-grid">
-                  <div className="form-field">
-                    <label htmlFor="name">Name</label>
-                    <input
-                      id="name"
-                      type="text"
-                      required
-                      maxLength={100}
-                      placeholder="Your name"
-                      value={formState.name}
-                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label htmlFor="email">Email</label>
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      maxLength={160}
-                      placeholder="you@example.com"
-                      value={formState.email}
-                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    />
-                  </div>
+              <div className="project-center-col">
+                <div className="project-center-top">
+                  <span className="ui-label muted-text">{activeProject.category}</span>
+                  <button
+                    type="button"
+                    className="accent-pill-btn"
+                    onClick={() => setModal('case-study')}
+                  >
+                    EXPAND CASE STUDY <ArrowUpRight size={14} />
+                  </button>
                 </div>
 
-                <div className="form-field">
-                  <label htmlFor="subject">Subject</label>
-                  <input
-                    id="subject"
-                    type="text"
-                    required
-                    maxLength={150}
-                    placeholder="Role / Collaboration / Security Inquiry"
-                    value={formState.subject}
-                    onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
-                  />
+                <div
+                  className="project-preview-frame"
+                  onClick={() => setModal('case-study')}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setModal('case-study');
+                    }
+                  }}
+                >
+                  <img src={activeProject.photoPath} alt={activeProject.title} />
+                  <span className="preview-index-badge">{activeProject.index}</span>
+                </div>
+              </div>
+
+              <div className="project-right-col">
+                <h3 className="work-role-title">{activeProject.title}</h3>
+                <p className="project-summary-text">{activeProject.summary}</p>
+
+                <div className="project-kpi-row">
+                  {activeProject.kpis.map((kpi) => (
+                    <div key={kpi.label}>
+                      <div className="kpi-numeral" style={{ fontSize: '1.95rem' }}>
+                        {kpi.value}
+                      </div>
+                      <div className="kpi-caption">{kpi.label}</div>
+                    </div>
+                  ))}
                 </div>
 
-                <div className="form-field">
-                  <label htmlFor="message">Message</label>
-                  <textarea
-                    id="message"
-                    rows={4}
-                    required
-                    maxLength={2000}
-                    placeholder="Write your message here (min. 10 characters)..."
-                    value={formState.message}
-                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                  />
+                <div className="project-stack-line">
+                  {activeProject.tags.join('  /  ')}
                 </div>
+              </div>
+            </div>
+          </section>
+        )}
 
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  <Send size={16} />
-                  {submitting ? 'Sending...' : 'Send Message'}
+        {view === 'contact' && (
+          <section key="contact" className="view-fade">
+            <div className="contact-layout">
+              <h2 className="section-display-title">Contact</h2>
+              <div className="hairline-rule" />
+
+              <div className="glass-panel contact-card">
+                <p className="contact-intro">
+                  Open to cybersecurity engineering, AI security agents, and penetration testing roles. Click below to copy the phone number or send a message.
+                </p>
+
+                <button type="button" className="big-copy-btn" onClick={handleCopyPhone}>
+                  <div>{profile.phoneLine1}</div>
+                  <div>{profile.phoneLine2}</div>
                 </button>
 
-                {formFeedback && (
-                  <div className={`form-status ${formFeedback.type}`} role="status">
-                    {formFeedback.text}
-                  </div>
-                )}
-              </form>
+                <div className="contact-meta-row">
+                  <button type="button" className="text-action-link" onClick={handleCopyPhone}>
+                    {copied ? <Check size={14} color="#8b8bff" /> : <Copy size={14} />}
+                    {copied ? 'COPIED TO CLIPBOARD' : 'COPY NUMBER'}
+                  </button>
+                  <button
+                    type="button"
+                    className="accent-pill-btn"
+                    onClick={() => setModal('contact-form')}
+                  >
+                    WRITE A MESSAGE <ArrowUpRight size={14} />
+                  </button>
+                </div>
+
+                <div className="contact-divider" />
+
+                <div className="hero-links-row">
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-action-link"
+                  >
+                    <LinkedInIcon size={14} /> LINKEDIN ↗
+                  </a>
+                  <a href={profile.phoneHref} className="text-action-link">
+                    <Phone size={14} /> CALL DIRECT
+                  </a>
+                  <span className="ui-label muted-text">{profile.location}</span>
+                </div>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
-      {/* Project Detail Modal */}
-      {selectedProject && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setSelectedProject(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-project-title"
-        >
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="modal-close"
-              aria-label="Close modal"
-              onClick={() => setSelectedProject(null)}
-            >
-              <X size={18} />
-            </button>
+      {/* FIXED FOOTER */}
+      <footer className="site-footer">
+        <div className="footer-left">
+          <span>© {new Date().getFullYear()} {profile.fullName.toUpperCase()}</span>
+          <span>NEGD · MEITY ALUMNI</span>
+          <button
+            type="button"
+            className="footer-dot-link text-action-link"
+            style={{ fontSize: '0.76rem' }}
+            onClick={() => navigate('contact')}
+          >
+            <span className="footer-dot" /> OPEN TO CYBERSECURITY &amp; AI ROLES
+          </button>
+        </div>
+        <span>{profile.location.toUpperCase()} · {istTime}</span>
+      </footer>
 
-            <div className="modal-image">
-              <PhotoSlot
-                src={selectedProject.photoPath}
-                alt={selectedProject.title}
-                label={selectedProject.category.toUpperCase()}
-              />
+      {/* ABOUT ME MODAL */}
+      {modal === 'about' && (
+        <div className="modal-scrim" onClick={() => setModal(null)}>
+          <div className="modal-glass" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className="modal-head">
+              <div>
+                <div className="ui-label muted-text">{profile.fullName}</div>
+                <h2 className="modal-title-accent">About me</h2>
+                <div className="ui-label muted-text">
+                  {profile.role} / {profile.location}
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="ghost-pill-btn" onClick={() => setModal(null)}>
+                  CLOSE ESC
+                </button>
+              </div>
             </div>
 
-            <div className="project-category">{selectedProject.category}</div>
-            <h3 id="modal-project-title" className="exp-role" style={{ marginBottom: '0.75rem' }}>
-              {selectedProject.title}
-            </h3>
-            <p className="hero-summary" style={{ marginBottom: '1rem' }}>
-              {selectedProject.summary}
-            </p>
-            <ul className="exp-list">
-              {selectedProject.details.map((item, idx) => (
-                <li key={idx}>{item}</li>
+            <img src={profile.profilePhotoPath} alt={profile.fullName} className="modal-portrait" />
+
+            {profile.aboutParagraphs.map((para, idx) => (
+              <p key={idx} className={`modal-prose ${idx === 0 ? 'lead' : ''}`}>
+                {para}
+              </p>
+            ))}
+
+            <div className="ui-label accent-text" style={{ margin: '1.25rem 0 0.6rem' }}>
+              I CARE DEEPLY ABOUT:
+            </div>
+            <ul className="dash-list">
+              {profile.focusAreas.map((area) => (
+                <li key={area}>{area}</li>
               ))}
             </ul>
-            <div className="tags-row">
-              {selectedProject.tags.map((tag) => (
-                <span key={tag} className="tag">
-                  {tag}
-                </span>
+
+            <div className="ui-label accent-text" style={{ margin: '1.25rem 0 0.6rem' }}>
+              TECHNICAL ARSENAL:
+            </div>
+            <ul className="dash-list">
+              {skillGroups.map((g) => (
+                <li key={g.title}>
+                  <strong>{g.title}:</strong> {g.items}
+                </li>
               ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* FULL EXPERIENCE MODAL */}
+      {modal === 'experience' && (
+        <div className="modal-scrim" onClick={() => setModal(null)}>
+          <div className="modal-glass" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className="modal-head">
+              <div>
+                <div className="ui-label accent-text">
+                  {activeWork.period} / {activeWork.location}
+                </div>
+                <h2 className="modal-title-plain">{activeWork.organization}</h2>
+                <div className="ui-label muted-text">{activeWork.role}</div>
+              </div>
+              <button type="button" className="ghost-pill-btn" onClick={() => setModal(null)}>
+                CLOSE ESC
+              </button>
+            </div>
+
+            {activeWork.photoPath && (
+              <img
+                src={activeWork.photoPath}
+                alt={activeWork.organization}
+                className="modal-exp-photo"
+              />
+            )}
+
+            <div className="ui-label accent-text" style={{ marginBottom: '0.5rem' }}>
+              OVERVIEW
+            </div>
+            <p className="modal-prose lead">{activeWork.overview}</p>
+
+            <ul className="dash-list">
+              {activeWork.bullets.map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+
+            <div className="stack-inline">
+              <span className="ui-label accent-text" style={{ marginRight: '0.6rem' }}>
+                STACK
+              </span>
+              {activeWork.stack}
             </div>
           </div>
         </div>
       )}
 
-      <footer className="footer">
-        <div className="container">
-          © {new Date().getFullYear()} {profile.fullName} · Built with React, Vite &amp; Firebase
+      {/* PROJECT CASE STUDY MODAL */}
+      {modal === 'case-study' && (
+        <div className="modal-scrim" onClick={() => setModal(null)}>
+          <div className="modal-glass" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className="modal-head">
+              <div>
+                <div className="ui-label accent-text">
+                  {activeProject.index} / {activeProject.category}
+                </div>
+                <h2 className="modal-title-plain">{activeProject.title}</h2>
+              </div>
+              <button type="button" className="ghost-pill-btn" onClick={() => setModal(null)}>
+                CLOSE ESC
+              </button>
+            </div>
+
+            <img
+              src={activeProject.photoPath}
+              alt={activeProject.title}
+              className="modal-exp-photo"
+            />
+
+            <p className="modal-prose lead">{activeProject.summary}</p>
+            <ul className="dash-list">
+              {activeProject.details.map((d, i) => (
+                <li key={i}>{d}</li>
+              ))}
+            </ul>
+
+            <div className="project-stack-line">{activeProject.tags.join('  /  ')}</div>
+          </div>
         </div>
-      </footer>
-    </>
+      )}
+
+      {/* CONTACT FORM MODAL (Firestore-wired) */}
+      {modal === 'contact-form' && (
+        <div className="modal-scrim" onClick={() => setModal(null)}>
+          <div className="modal-glass" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className="modal-head">
+              <div>
+                <div className="ui-label accent-text">FIREBASE // FIRESTORE</div>
+                <h2 className="modal-title-accent">Write a message</h2>
+              </div>
+              <button type="button" className="ghost-pill-btn" onClick={() => setModal(null)}>
+                <X size={13} /> CLOSE
+              </button>
+            </div>
+
+            <form onSubmit={handleContactSubmit}>
+              <div className="form-row-2">
+                <div className="field-group">
+                  <label htmlFor="c-name">Name</label>
+                  <input
+                    id="c-name"
+                    type="text"
+                    required
+                    maxLength={100}
+                    placeholder="Your name"
+                    value={formState.name}
+                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                  />
+                </div>
+                <div className="field-group">
+                  <label htmlFor="c-email">Email</label>
+                  <input
+                    id="c-email"
+                    type="email"
+                    required
+                    maxLength={160}
+                    placeholder="you@example.com"
+                    value={formState.email}
+                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="field-group">
+                <label htmlFor="c-subject">Subject</label>
+                <input
+                  id="c-subject"
+                  type="text"
+                  required
+                  maxLength={150}
+                  placeholder="Role / Collaboration"
+                  value={formState.subject}
+                  onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
+                />
+              </div>
+
+              <div className="field-group">
+                <label htmlFor="c-message">Message</label>
+                <textarea
+                  id="c-message"
+                  rows={4}
+                  required
+                  maxLength={2000}
+                  placeholder="Write your message (min. 10 characters)..."
+                  value={formState.message}
+                  onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                />
+              </div>
+
+              <button type="submit" className="accent-pill-btn" disabled={submitting}>
+                <Send size={14} /> {submitting ? 'SENDING...' : 'SEND MESSAGE'}
+              </button>
+
+              {formFeedback && (
+                <div className={`form-msg ${formFeedback.type === 'error' ? 'error' : ''}`}>
+                  {formFeedback.text}
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CTRL+K COMMAND PALETTE */}
+      {cmdOpen && (
+        <div className="modal-scrim" onClick={() => setCmdOpen(false)}>
+          <div className="cmd-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: '1.05rem' }}>
+              Command palette
+            </div>
+            <input
+              type="text"
+              autoFocus
+              className="cmd-input"
+              placeholder="Type a command or search..."
+              value={cmdQuery}
+              onChange={(e) => {
+                setCmdQuery(e.target.value);
+                setCmdIndex(0);
+              }}
+            />
+
+            <div className="ui-label accent-text" style={{ marginBottom: '0.4rem', fontSize: '0.72rem' }}>
+              NAVIGATE
+            </div>
+            <div className="cmd-list">
+              {filteredCommands.map((cmd, idx) => (
+                <button
+                  key={cmd.id}
+                  type="button"
+                  className={`cmd-item ${idx === cmdIndex ? 'selected' : ''}`}
+                  onMouseEnter={() => setCmdIndex(idx)}
+                  onClick={() => {
+                    cmd.action();
+                    setCmdOpen(false);
+                  }}
+                >
+                  <span>{cmd.label}</span>
+                  <span className="ui-label muted-text">{cmd.key}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="cmd-hints">
+              <span>↑↓ NAVIGATE</span>
+              <span>ENTER SELECT</span>
+              <span>ESC CLOSE</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
