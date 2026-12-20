@@ -1,169 +1,197 @@
 export const profile = {
-  greeting: "HELLO, I'M",
-  name: 'YOUR NAME', // Replace with your full name
-  headline: 'Building Intelligent Experiences Through Code & Creativity.',
-  subheadline:
-    "I'm a developer passionate about Artificial Intelligence, Machine Learning, and building modern applications that solve real-world problems.",
-  aboutIntro:
-    'I focus on designing and engineering intelligent software systems that bridge machine learning research with crisp, responsive user interfaces.',
-  interests:
-    'Artificial Intelligence, Deep Learning, Computer Vision, Full-Stack Web Applications, and Intelligent Automation.',
-  mindset:
-    'Build with curiosity, validate with data, and craft interfaces that feel effortless to use.',
-  educationSummary: 'Add your degree, university, and graduation year here.',
-  email: 'your.email@example.com', // Replace with your real email
-  linkedin: 'https://linkedin.com/in/your-profile', // Replace with your LinkedIn URL
-  github: 'https://github.com/your-username', // Replace with your GitHub URL
-  profilePhoto: '/photos/profile.jpg',
+  fullName: 'Sankarayougi Srivastewar',
+  shortBrand: 'SRIVASTESWAR',
+  role: 'Cybersecurity Engineer · AI Security Agents · OSINT Specialist',
+  location: 'Kadapa, Andhra Pradesh',
+  phone: '+91 7032219430',
+  phoneHref: 'tel:+917032219430',
+  linkedin: 'https://linkedin.com/in/sankarayougi-srivastewar-603974266',
+  linkedinLabel: 'linkedin.com/in/sankarayougi-srivastewar',
+  profilePhotoPath: '/photos/profile.jpg',
+  summary:
+    'Results-driven Cybersecurity professional and recent B.Tech. graduate with hands-on experience in AI-powered security agent development, penetration testing, and OSINT investigation. Adept at integrating Large Language Models (LLMs) with offensive security techniques to build intelligent, automated security solutions.',
 };
 
-export const skillCategories = [
+export const stats = [
+  { value: '6 mos', label: 'NEGD / MeitY Internship' },
+  { value: '8.21', label: 'B.Tech. CGPA (Cybersecurity)' },
+  { value: '5+', label: 'Security, AI & IoT Projects' },
+  { value: '1st', label: 'IBM Technical Symposium' },
+];
+
+export const experiences = [
   {
-    id: 'programming',
-    label: 'Programming',
-    icon: 'code',
-    skills: ['Python', 'Java', 'JavaScript', 'SQL'],
-  },
-  {
-    id: 'frontend',
-    label: 'Frontend',
-    icon: 'layout',
-    skills: ['React.js', 'HTML', 'CSS', 'JavaScript'],
-  },
-  {
-    id: 'backend',
-    label: 'Backend',
-    icon: 'server',
-    skills: ['Node.js', 'FastAPI', 'REST APIs'],
-  },
-  {
-    id: 'ai-ml',
-    label: 'AI & Machine Learning',
-    icon: 'brain',
-    skills: ['TensorFlow', 'Keras', 'PyTorch', 'OpenCV', 'YOLO'],
-  },
-  {
-    id: 'data',
-    label: 'Data & Visualization',
-    icon: 'chart',
-    skills: ['Pandas', 'NumPy', 'Power BI', 'Tableau'],
-  },
-  {
-    id: 'tools',
-    label: 'Tools',
-    icon: 'wrench',
-    skills: ['Git', 'GitHub', 'VS Code', 'MySQL', 'PostgreSQL'],
+    role: 'Cybersecurity Intern',
+    organization: 'National E-Governance Division (NEGD), MeitY',
+    period: 'Jan 2025 – Jun 2025',
+    location: 'Ministry of Electronics and Information Technology',
+    photoPath: '/photos/experience-negd.jpg',
+    bullets: [
+      'Designed and developed AI-powered security agents tailored for penetration testers, streamlining vulnerability assessment and exploit workflow automation.',
+      'Built intelligent agents for OSINT (Open Source Intelligence) investigations, enabling efficient data gathering, threat profiling, and digital footprint analysis.',
+      'Leveraged Large Language Models (LLMs) to enhance the reasoning and decision-making capabilities of security agents in real-world cybersecurity scenarios.',
+      'Applied hands-on offensive security techniques and integrated them with AI-driven tooling to support red team and penetration testing operations.',
+      'Contributed to national-level e-governance security initiatives under the Ministry of Electronics and Information Technology (MeitY).',
+    ],
+    tags: ['AI Security Agents', 'Penetration Testing', 'OSINT', 'LLMs', 'LangChain', 'Red Teaming'],
   },
 ];
 
 export const projects = [
   {
-    id: 'dental-caries-cnn',
-    title: 'Dental Caries Detection using CNN',
-    category: 'Computer Vision',
-    description:
-      'Deep learning image classification pipeline using Convolutional Neural Networks to detect dental caries from radiographic/clinical imagery.',
-    stack: ['Python', 'TensorFlow', 'Keras', 'OpenCV', 'CNN'],
-    github: 'https://github.com/your-username',
-    accent: 'from-blue-600/30 via-indigo-600/20 to-purple-600/30',
-    image: null,
+    id: 'ai-security-agents',
+    title: 'AI-Powered Security Agents for Penetration Testing & OSINT',
+    category: 'AI & Security',
+    summary:
+      'Developed intelligent LLM-driven security agents to assist pentesters with automated vulnerability discovery and OSINT data aggregation.',
+    details: [
+      'Integrated offensive security techniques with AI reasoning to build end-to-end security automation pipelines.',
+      'Streamlined reconnaissance, threat profiling, and digital footprint analysis using LLM orchestration.',
+      'Built modular workflows tailored for red team and penetration testing operations.',
+    ],
+    tags: ['LLMs', 'LangChain', 'OSINT', 'Penetration Testing', 'Python'],
+    photoPath: '/photos/project-1.jpg',
+    photoHint: 'project-1.jpg',
   },
   {
-    id: 'ai-health-fitness',
-    title: 'AI Health & Fitness Assistant',
-    category: 'AI Assistant',
-    description:
-      'Intelligent wellness assistant delivering personalized workout guidance, nutrition insights, and progress tracking powered by modern AI workflows.',
-    stack: ['React.js', 'FastAPI', 'Python', 'REST APIs'],
-    github: 'https://github.com/your-username',
-    accent: 'from-violet-600/30 via-purple-600/20 to-blue-600/30',
-    image: null,
+    id: 'brain-tumor-cnn',
+    title: 'Brain Tumor Detection using Convolutional Neural Networks',
+    category: 'Machine Learning',
+    summary:
+      'Proposed and implemented a deep learning algorithm for segmentation and detection of brain tumors from 2D MRI images using CNN architecture.',
+    details: [
+      'Designed a Convolutional Neural Network pipeline for medical image preprocessing and feature extraction.',
+      'Achieved high segmentation accuracy on 2D MRI medical imaging datasets.',
+      'Demonstrated practical application of deep learning to healthcare diagnostics.',
+    ],
+    tags: ['Deep Learning', 'CNN', 'Python', 'Medical Imaging'],
+    photoPath: '/photos/project-2.jpg',
+    photoHint: 'project-2.jpg',
   },
   {
-    id: 'parent-student-chatbot',
-    title: 'Parent-Student AI Chatbot',
-    category: 'NLP / Chatbot',
-    description:
-      'Conversational AI assistant built to answer academic, schedule, and student-support questions quickly for parents and learners.',
-    stack: ['Python', 'FastAPI', 'React.js', 'NLP'],
-    github: 'https://github.com/your-username',
-    accent: 'from-cyan-600/30 via-blue-600/20 to-indigo-600/30',
-    image: null,
+    id: 'iot-security',
+    title: 'IoT Security — Attack Analysis & Countermeasures',
+    category: 'IoT Security',
+    summary:
+      'Conducted a comprehensive vulnerability study on IoT devices, demonstrated common attack vectors, and implemented hardening countermeasures.',
+    details: [
+      'Audited common attack surfaces across connected IoT devices and network protocols.',
+      'Demonstrated exploitation scenarios in a controlled lab environment.',
+      'Implemented security hardening and countermeasures to mitigate cyber threats.',
+    ],
+    tags: ['IoT Security', 'Network Security', 'Vulnerability Assessment', 'Ethical Hacking'],
+    photoPath: '/photos/project-3.jpg',
+    photoHint: 'project-3.jpg',
   },
   {
-    id: 'cosmetic-recommendation',
-    title: 'Cosmetic Product Recommendation System',
-    category: 'Recommendation ML',
-    description:
-      'Content- and preference-based machine learning system that recommends cosmetic products tailored to user needs and product attributes.',
-    stack: ['Python', 'Pandas', 'NumPy', 'Scikit-learn'],
-    github: 'https://github.com/your-username',
-    accent: 'from-fuchsia-600/30 via-purple-600/20 to-blue-600/30',
-    image: null,
+    id: 'accident-prevention-iot',
+    title: 'Accident Prevention System using Ultrasonic Sensors (IoT)',
+    category: 'IoT Security',
+    summary:
+      'Designed and built a real-time IoT accident prevention system using ultrasonic sensors to detect proximity hazards and trigger automated safety responses.',
+    details: [
+      'Engineered continuous distance monitoring using ultrasonic sensor hardware.',
+      'Implemented automated alert and safety response triggers for proximity hazards.',
+      'Focused on reliable real-time feedback for vehicular safety use cases.',
+    ],
+    tags: ['IoT', 'Ultrasonic Sensors', 'Embedded Systems', 'Real-Time'],
+    photoPath: '/photos/project-4.jpg',
+    photoHint: 'project-4.jpg',
   },
   {
-    id: 'music-recommendation',
-    title: 'Music Recommendation System',
-    category: 'Recommendation ML',
-    description:
-      'Data-driven recommendation engine surfacing personalized tracks by analyzing listening patterns and audio similarity features.',
-    stack: ['Python', 'Pandas', 'NumPy', 'Machine Learning'],
-    github: 'https://github.com/your-username',
-    accent: 'from-indigo-600/30 via-blue-600/20 to-cyan-600/30',
-    image: null,
-  },
-  {
-    id: 'weather-gpt',
-    title: 'WeatherGPT – Smart Weather & Alert Assistant',
-    category: 'AI Assistant',
-    description:
-      'Smart weather intelligence app combining real-time forecasting data with conversational summaries and proactive weather alerts.',
-    stack: ['React.js', 'Node.js', 'REST APIs', 'AI'],
-    github: 'https://github.com/your-username',
-    accent: 'from-sky-600/30 via-blue-600/20 to-violet-600/30',
-    image: null,
-  },
-  {
-    id: 'student-attendance-yolo',
-    title: 'Student Detection and Attendance System',
-    category: 'Computer Vision',
-    description:
-      'Automated classroom vision system using YOLO and OpenCV to detect students in real time and streamline attendance logging.',
-    stack: ['Python', 'YOLO', 'OpenCV', 'PyTorch'],
-    github: 'https://github.com/your-username',
-    accent: 'from-purple-600/30 via-indigo-600/20 to-blue-600/30',
-    image: null,
+    id: 'global-warming-ml',
+    title: 'Global Warming Analysis using Machine Learning',
+    category: 'Machine Learning',
+    summary:
+      'Analysed global warming trends using ML models and built a real-time monitoring website to visualise environmental data and forecast climate impact.',
+    details: [
+      'Processed historical climate datasets and trained ML forecasting models.',
+      'Built an interactive monitoring website to visualise temperature and emission trends.',
+      'Presented actionable insights on projected environmental impact.',
+    ],
+    tags: ['Machine Learning', 'Data Visualisation', 'HTML', 'CSS', 'Python'],
+    photoPath: '/photos/project-5.jpg',
+    photoHint: 'project-5.jpg',
   },
 ];
 
-// Editable timeline placeholders — replace with your real history, dates, and certifications
-export const timelineItems = [
+export const skillGroups = [
   {
-    type: 'Education',
-    title: '[Your Degree — e.g., B.Tech in Computer Science / AI]',
-    subtitle: '[Your University / College Name]',
-    period: '[Start Year – End Year]',
-    description: 'Add relevant coursework, GPA, or academic focus areas here.',
+    title: 'Cybersecurity',
+    icon: 'shield',
+    items: [
+      'Penetration Testing',
+      'OSINT Investigation',
+      'Vulnerability Assessment',
+      'Network Security',
+      'IoT Security',
+      'Ethical Hacking',
+    ],
   },
   {
-    type: 'Experience',
-    title: '[Your Role — e.g., Software / ML Intern]',
-    subtitle: '[Organization / Company Name]',
-    period: '[Month Year – Month Year]',
-    description: 'Summarize your contributions, tools used, and measurable outcomes here.',
+    title: 'AI / LLMs',
+    icon: 'brain',
+    items: [
+      'AI Security Agent Development',
+      'Large Language Models (LLMs)',
+      'Deep Learning',
+      'Neural Networks',
+      'Machine Learning',
+    ],
   },
   {
-    type: 'Certification',
-    title: '[Certification Title]',
-    subtitle: '[Issuing Organization]',
-    period: '[Year]',
-    description: 'Add credential details or verification link here.',
+    title: 'Programming',
+    icon: 'code',
+    items: ['Python', 'Java', 'HTML', 'CSS', 'SQL'],
   },
   {
-    type: 'Achievement',
-    title: '[Achievement / Hackathon / Award]',
-    subtitle: '[Event / Platform]',
-    period: '[Year]',
-    description: 'Highlight notable recognitions, competitions, or open-source milestones.',
+    title: 'Tools & Frameworks',
+    icon: 'wrench',
+    items: ['LangChain', 'Metasploit', 'Nmap', 'Burp Suite (basics)', 'IoT Security Tools'],
   },
+  {
+    title: 'Soft Skills',
+    icon: 'users',
+    items: [
+      'Communication',
+      'Presentation',
+      'Problem Solving',
+      'Team Collaboration',
+      'Analytical Thinking',
+    ],
+  },
+];
+
+export const education = [
+  {
+    degree: 'B.Tech. in Computer Science (Cybersecurity)',
+    institution: 'Kalasalingam University of Research and Education',
+    period: '2021 – 2025',
+    score: 'CGPA: 8.21',
+  },
+  {
+    degree: 'Senior Secondary (MPC)',
+    institution: 'Amaravathi College',
+    period: '2019 – 2021',
+    score: 'CGPA: 10.0',
+  },
+  {
+    degree: 'Secondary / High School',
+    institution: 'Narayana Group of Schools',
+    period: '2009 – 2019',
+    score: 'CGPA: 10.0',
+  },
+];
+
+export const certifications = [
+  { name: 'Google Cybersecurity Professional Certificate', issuer: 'Google' },
+  { name: 'Cisco Essentials of Cybersecurity', issuer: 'Cisco Networking Academy' },
+  { name: 'IBM Internship Certificate', issuer: 'Verzeo IBM Program' },
+  { name: 'Rinex Virtual Internship Certificate', issuer: 'Rinex' },
+];
+
+export const achievements = [
+  { title: 'First Prize — Paper Presentation', detail: 'IBM Technical Symposium' },
+  { title: 'Second Prize — Mini Project Competition', detail: 'IBM Technical Symposium' },
+  { title: 'Participant', detail: '24-Hour National Hackathon' },
 ];
