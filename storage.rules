@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    function isValidImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp|avif|gif)')
+        && request.resource.size < 5 * 1024 * 1024; // 5 MB max
+    }
+
+    // Public portfolio photos (profile portrait, project covers, gallery)
+    match /photos/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidImage();
+      allow delete: if isAdmin();
+    }
+
+    // Optional downloadable resume PDF
+    match /resume/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.contentType == 'application/pdf'
+        && request.resource.size < 10 * 1024 * 1024; // 10 MB max
+      allow delete: if isAdmin();
+    }
+
+    // Deny all other paths by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

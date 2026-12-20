@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: check if the request is from an authenticated admin user
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Helper: validate non-empty string with length bounds
+    function isValidString(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen;
+    }
+
+    // Helper: basic email format check
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 160
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // Public portfolio profile & metadata (read-only for visitors, writable by admin)
+    match /portfolio/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public projects showcase (read-only for visitors, writable by admin)
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public certifications & achievements (read-only for visitors, writable by admin)
+    match /certifications/{certId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /achievements/{achievementId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Contact form submissions:
+    // - Anyone may CREATE a validated message
+    // - Only authenticated admins may READ, UPDATE, or DELETE messages
+    match /contact_messages/{messageId} {
+      allow create: if request.resource.data.keys().hasOnly([
+            'name',
+            'email',
+            'subject',
+            'message',
+            'createdAt'
+          ])
+        && isValidString(request.resource.data.name, 2, 100)
+        && isValidEmail(request.resource.data.email)
+        && isValidString(request.resource.data.subject, 2, 150)
+        && isValidString(request.resource.data.message, 10, 2000)
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
